@@ -1501,6 +1501,22 @@ def duplicates(auto_yes: bool):
     dedupe(music_dir, auto_yes=auto_yes)
 
 
+@cli.command("clean-parts")
+@click.option(
+    "--min-age-seconds",
+    type=click.IntRange(min=0),
+    default=3600,
+    show_default=True,
+    help="Skip .part files modified within this many seconds (in-flight guard)",
+)
+@click.option("--yes", "auto_yes", is_flag=True, help="Delete without prompting")
+def clean_parts_cmd(min_age_seconds: int, auto_yes: bool):
+    """Remove stale '.part' files left behind by interrupted downloads."""
+    from musiq.parts import clean_parts
+
+    clean_parts(_music_dir(), min_age_seconds=min_age_seconds, auto_yes=auto_yes)
+
+
 def _project_root() -> Path | None:
     pkg_dir = Path(__file__).resolve().parent
     for parent in [pkg_dir, *pkg_dir.parents]:
