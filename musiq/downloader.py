@@ -11,6 +11,7 @@ import yt_dlp
 from musiq.config import music_dir, user_config
 from musiq.display import (
     console,
+    download_result_line,
     make_download_progress,
     set_verbose,
     vprint,
@@ -390,14 +391,21 @@ def resolve_video(url: str) -> dict | None:
         return None
 
 
-def _download_progress_hook(progress, task):
-    """yt-dlp progress hook driving a rich bar for one download."""
+def _download_progress_hook(progress, task, state: dict):
+    """yt-dlp progress hook driving a rich bar for one download.
+
+    *state* records the last observed byte counts so the caller can print a
+    persistent result line after the transient live bar is erased.
+    """
 
     def hook(d: dict) -> None:
         status = d.get("status")
         if status == "downloading":
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
-            update = {"completed": d.get("downloaded_bytes") or 0}
+            state["completed"] = d.get("downloaded_bytes") or 0
+            if total:
+                state["total"] = total
+            update = {"completed": state["completed"]}
             if total:
                 update["total"] = total
             progress.update(task, **update)
@@ -408,9 +416,30 @@ def _download_progress_hook(progress, task):
                 or d.get("downloaded_bytes")
             )
             if total:
+                state["completed"] = total
+                state["total"] = total
                 progress.update(task, total=total, completed=total)
 
     return hook
+
+
+def _print_download_result(
+    description: str,
+    state: dict,
+    *,
+    failed: bool,
+    speed_bps: float | None = None,
+) -> None:
+    """Print the persistent bar line for a finished download."""
+    console.print(
+        download_result_line(
+            description,
+            size=state.get("completed", 0),
+            total=state.get("total") or None,
+            speed_bps=speed_bps,
+            failed=failed,
+        )
+    )
 
 
 def _do_download(
@@ -422,17 +451,21 @@ def _do_download(
     perf: PerfRecord,
     progress=None,
 ) -> tuple[Path, int] | None:
-    """Download one track, showing a transient size/speed bar while it runs.
+    """Download one track, then leave a persistent result line behind.
 
     *progress* is an existing rich ``Progress`` (shared by the parallel
     worker pool); when omitted a private one is created for this download.
+    The live bar is transient, so the final size/speed are reprinted as a
+    static line that stays on screen for completed and failed downloads.
     """
     created = progress is None
     if created:
         progress = make_download_progress()
+    description = f"{artist} — {title}"
+    state: dict[str, int] = {"completed": 0, "total": 0}
     with (progress if created else nullcontext(progress)):
-        task = progress.add_task(f"{artist} — {title}", total=None)
-        hook = _download_progress_hook(progress, task)
+        task = progress.add_task(description, total=None)
+        hook = _download_progress_hook(progress, task, state)
         # Copy so the shared options dict isn't mutated across tracks.
         ydl_opts = {**ydl_opts, "progress_hooks": [hook]}
         with Timer() as t_dl:
@@ -441,18 +474,28 @@ def _do_download(
                 filesize_kb = int(downloaded.stat().st_size / 1024)
             except Exception as exc:
                 progress.remove_task(task)
-                console.print(
-                    f"[red]✖ {artist} — {title}: {_short_error(exc)}[/red]"
-                )
                 t_dl.stop()
                 perf.t_download_ms = t_dl.elapsed_ms
                 perf.status = "failed"
+                _print_download_result(description, state, failed=True)
+                console.print(
+                    f"[red]✖ {artist} — {title}: {_short_error(exc)}[/red]"
+                )
                 return None
             t_dl.stop()
             perf.t_download_ms = t_dl.elapsed_ms
             perf.filesize_kb = filesize_kb
             perf.bitrate_kbps = 320
             progress.remove_task(task)
+            size = filesize_kb * 1024
+            elapsed_s = t_dl.elapsed_ms / 1000
+            speed_bps = size / elapsed_s if elapsed_s else None
+            _print_download_result(
+                description,
+                {"completed": size, "total": size},
+                failed=False,
+                speed_bps=speed_bps,
+            )
             return downloaded, filesize_kb
 
 

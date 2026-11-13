@@ -92,9 +92,6 @@ def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
         console.print(f"\n[bold]Dry-run complete:[/bold] {len(results)} track(s)")
         return
 
-    if len(results) <= 1:
-        return
-
     console.print(
         f"\n[bold]Summary:[/bold] [green]{d} downloaded[/green], "
         f"[yellow]{s} skipped[/yellow], [red]{f} failed[/red]"

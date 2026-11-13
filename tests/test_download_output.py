@@ -1,7 +1,8 @@
 """Tests for the minimal `musiq download` output.
 
-Covers the yt-dlp progress wiring, the single success line, the
-``--verbose`` gating of diagnostics, and the single-track summary rule.
+Covers the yt-dlp progress wiring, the bordered bar, the persistent
+result line, the single success line, the ``--verbose`` gating of
+diagnostics, and the summary table.
 """
 
 import io
@@ -51,14 +52,17 @@ class BuildOptsTest(unittest.TestCase):
 class ProgressHookTest(unittest.TestCase):
     def test_downloading_updates_completed_and_total(self):
         progress = FakeProgress()
-        hook = downloader._download_progress_hook(progress, "task")
+        state = {}
+        hook = downloader._download_progress_hook(progress, "task", state)
 
         hook({"status": "downloading", "downloaded_bytes": 50, "total_bytes": 100})
         self.assertEqual(progress.updates[-1], ("task", {"completed": 50, "total": 100}))
+        self.assertEqual(state, {"completed": 50, "total": 100})
 
     def test_estimate_used_when_total_unknown(self):
         progress = FakeProgress()
-        hook = downloader._download_progress_hook(progress, "task")
+        state = {}
+        hook = downloader._download_progress_hook(progress, "task", state)
 
         hook(
             {
@@ -68,17 +72,61 @@ class ProgressHookTest(unittest.TestCase):
             }
         )
         self.assertEqual(progress.updates[-1], ("task", {"completed": 75, "total": 200}))
+        self.assertEqual(state, {"completed": 75, "total": 200})
 
     def test_finished_completes_the_bar(self):
         progress = FakeProgress()
-        hook = downloader._download_progress_hook(progress, "task")
+        state = {}
+        hook = downloader._download_progress_hook(progress, "task", state)
 
         hook({"status": "finished", "total_bytes": 100})
         self.assertEqual(progress.updates[-1], ("task", {"total": 100, "completed": 100}))
+        self.assertEqual(state, {"completed": 100, "total": 100})
+
+
+class BorderedBarTest(unittest.TestCase):
+    def _render(self, text):
+        out = io.StringIO()
+        Console(file=out, width=200).print(text)
+        return out.getvalue()
+
+    def test_bar_has_bracket_borders(self):
+        line = self._render(display.download_result_line("Artist — Song", size=100, total=100))
+
+        self.assertIn("[", line)
+        self.assertIn("]", line)
+        self.assertIn(display._BAR_FILLED, line)
+        self.assertNotIn(display._BAR_EMPTY, line)
+
+    def test_empty_bar_has_no_fill(self):
+        line = self._render(
+            display.download_result_line("Artist — Song", size=0, total=100, failed=True)
+        )
+
+        self.assertIn(display._BAR_EMPTY, line)
+        self.assertNotIn(display._BAR_FILLED, line)
+
+    def test_partial_bar_has_both_fill_and_track(self):
+        line = self._render(
+            display.download_result_line("Artist — Song", size=50, total=100)
+        )
+
+        self.assertIn(display._BAR_FILLED, line)
+        self.assertIn(display._BAR_EMPTY, line)
+
+    def test_result_line_includes_size_and_speed(self):
+        line = self._render(
+            display.download_result_line(
+                "Artist — Song", size=3_400_000, total=3_400_000, speed_bps=1_000_000
+            )
+        )
+
+        self.assertIn("3.4 MB", line)
+        self.assertIn("/s", line)
 
 
 class DoDownloadFailureTest(unittest.TestCase):
-    def test_failure_is_one_short_line_with_reason(self):
+    def test_failure_shows_bar_line_then_short_reason(self):
         out = io.StringIO()
         progress = FakeProgress()
         with (
@@ -95,9 +143,35 @@ class DoDownloadFailureTest(unittest.TestCase):
             )
 
         self.assertIsNone(result)
-        text = out.getvalue()
-        self.assertIn("✖ Artist — Song: network unreachable second line third", text)
-        self.assertEqual(len([ln for ln in text.splitlines() if ln.strip()]), 1)
+        lines = [ln for ln in out.getvalue().splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 2)
+        self.assertIn("Artist — Song [", lines[0])
+        self.assertIn("✖ Artist — Song: network unreachable second line third", lines[1])
+        self.assertEqual(progress.removed, ["task"])
+
+
+class DoDownloadSuccessTest(unittest.TestCase):
+    def test_success_shows_bar_line_with_size_and_speed(self):
+        out = io.StringIO()
+        progress = FakeProgress()
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        downloaded = tmp / "download.mp3"
+        downloaded.write_bytes(b"x" * 1024)
+        with (
+            mock.patch.object(downloader, "make_download_progress", return_value=progress),
+            mock.patch.object(downloader, "_ytm_download", return_value=downloaded),
+            mock.patch.object(downloader, "console", Console(file=out, width=200)),
+        ):
+            result = downloader._do_download(
+                "url", {}, "Song", "Artist", 60, downloader.PerfRecord()
+            )
+
+        self.assertIsNotNone(result)
+        lines = [ln for ln in out.getvalue().splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 1)
+        self.assertIn("Artist — Song [", lines[0])
+        self.assertIn(display._BAR_FILLED, lines[0])
         self.assertEqual(progress.removed, ["task"])
 
 
@@ -211,12 +285,12 @@ class DownloadCommandSummaryTest(unittest.TestCase):
                 verbose=False,
             )
 
-    def test_single_track_skips_the_summary(self):
+    def test_single_track_shows_the_summary(self):
         self._run([{"status": "downloaded", "title": "Song", "artist": "Artist", "duration": 60}])
 
         text = self.out.getvalue()
-        self.assertNotIn("Download Summary", text)
-        self.assertNotIn("Summary:", text)
+        self.assertIn("Download Summary", text)
+        self.assertIn("Summary:", text)
 
     def test_multiple_tracks_show_the_summary_table(self):
         self._run(

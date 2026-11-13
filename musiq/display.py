@@ -4,6 +4,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.progress import (
     Progress,
+    ProgressColumn,
     SpinnerColumn,
     TextColumn,
     BarColumn,
@@ -12,6 +13,7 @@ from rich.progress import (
     TimeElapsedColumn,
 )
 from rich import box
+from rich.filesize import decimal
 from rich.text import Text
 
 console = Console()
@@ -48,11 +50,101 @@ def make_progress() -> Progress:
     )
 
 
+# Width of the bracketed download bar, shared by the live bar and the
+# persistent result line so both look identical.
+_DOWNLOAD_BAR_WIDTH = 24
+_BAR_FILLED = "█"
+_BAR_EMPTY = "░"
+
+
+def _bordered_bar(
+    ratio: float,
+    width: int = _DOWNLOAD_BAR_WIDTH,
+    *,
+    finished: bool = False,
+    failed: bool = False,
+) -> Text:
+    """A bracketed track that fills in, e.g. ``[████████░░░░░░░░]``.
+
+    Rich's stock bar draws thin ``━`` glyphs with a background tint, which
+    reads as a bare rule in many terminals. An explicit ``[....]`` box is
+    legible even without background-color support.
+    """
+    ratio = min(1.0, max(0.0, ratio))
+    width = max(1, width)
+    filled = min(width, max(0, int(round(width * ratio))))
+    empty = width - filled
+    fill_style = "red" if failed else ("bar.finished" if finished else "bar.complete")
+    text = Text()
+    text.append("[", style="bar.back")
+    if filled:
+        text.append(_BAR_FILLED * filled, style=fill_style)
+    if empty:
+        text.append(_BAR_EMPTY * empty, style="bar.back")
+    text.append("]", style="bar.back")
+    return text
+
+
+class BorderedBarColumn(ProgressColumn):
+    """Live download bar rendered as a bracketed box that fills in."""
+
+    def __init__(self, bar_width: int = _DOWNLOAD_BAR_WIDTH) -> None:
+        self.bar_width = max(3, bar_width)
+        super().__init__()
+
+    def render(self, task) -> Text:
+        width = self.bar_width
+        if task.total is None:
+            return self._pulse(width, task.get_time())
+        ratio = task.completed / task.total if task.total else 0.0
+        finished = task.completed >= task.total
+        return _bordered_bar(ratio, width, finished=finished)
+
+    def _pulse(self, width: int, now: float) -> Text:
+        block = max(1, width // 5)
+        span = max(1, width - block)
+        offset = int(now * 12) % (span * 2)
+        pos = min(offset if offset <= span else span * 2 - offset, width - block)
+        text = Text()
+        text.append("[", style="bar.back")
+        text.append(_BAR_EMPTY * pos, style="bar.back")
+        text.append(_BAR_FILLED * block, style="bar.pulse")
+        text.append(_BAR_EMPTY * (width - block - pos), style="bar.back")
+        text.append("]", style="bar.back")
+        return text
+
+
+def download_result_line(
+    description: str,
+    *,
+    size: int = 0,
+    total: int | None = None,
+    speed_bps: float | None = None,
+    failed: bool = False,
+    bar_width: int = _DOWNLOAD_BAR_WIDTH,
+) -> Text:
+    """Persistent one-line result for a finished download.
+
+    Mirrors the live bar (bracketed track + size + speed) so the final
+    state stays on screen after the transient progress line is erased.
+    """
+    if total is None:
+        total = size
+    ratio = (size / total) if total else (0.0 if failed else 1.0)
+    line = Text()
+    line.append(f"{description} ")
+    line.append_text(_bordered_bar(ratio, bar_width, finished=not failed, failed=failed))
+    line.append(f"  {decimal(size)}", style="dim")
+    if speed_bps:
+        line.append(f"  {decimal(speed_bps)}/s", style="dim")
+    return line
+
+
 def make_download_progress() -> Progress:
-    """Transient bar for a single file download (size + speed)."""
+    """Transient live bar for a download (bracketed track + size + speed)."""
     return Progress(
         TextColumn("{task.description}"),
-        BarColumn(),
+        BorderedBarColumn(),
         DownloadColumn(),
         TransferSpeedColumn(),
         console=console,
