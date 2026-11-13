@@ -117,6 +117,31 @@ class SameNameCollisionTest(unittest.TestCase):
         self.assertTrue(self.existing.is_file())
         self.assertFalse(add.called)
 
+    def test_freshly_picked_suffix_is_not_overwritten_by_a_late_file(self):
+        """A file that lands on the freshly picked "(2)" name survives.
+
+        The name is free when reserved, but an external writer can put a file
+        there before the final placement; the placement must then move on to
+        "(3)" instead of clobbering it.
+        """
+        downloader._reserved_paths.clear()
+        late = self.album / "Artist - Song (2).mp3"
+        real_copy2 = shutil.copy2
+
+        def copy_and_sneak(src, dst, *args, **kwargs):
+            real_copy2(src, dst, *args, **kwargs)
+            if Path(dst).name.endswith(".mp3.part"):
+                late.write_bytes(b"late arrival")
+
+        with mock.patch.object(downloader.shutil, "copy2", side_effect=copy_and_sneak):
+            result, add, _, _ = self._process("v2", temp_dir=self.tmp / "temp-v2")
+
+        self.assertEqual(result["status"], "downloaded")
+        self.assertEqual(late.read_bytes(), b"late arrival")
+        chosen = self.album / "Artist - Song (3).mp3"
+        self.assertEqual(chosen.read_bytes(), b"second track")
+        self.assertEqual(add.call_args.args[-1], str(chosen))
+
 
 if __name__ == "__main__":
     unittest.main()

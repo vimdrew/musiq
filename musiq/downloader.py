@@ -149,25 +149,51 @@ _reserved_paths: set[str] = set()
 
 def _claim_output_path(
     album_dir: Path, out_stem: str, *, track_id: str, force: bool
-) -> tuple[Path, bool]:
+) -> tuple[Path, bool, bool]:
     """Atomically pick a free output path and reserve it.
 
-    Returns ``(path, skip)``. ``skip`` is True when this exact track
-    already owns ``<stem>.mp3`` and ``force`` is off — the caller then
-    drops the download instead of overwriting it.
+    Returns ``(path, skip, overwrite)``. ``skip`` is True when this exact
+    track already owns ``<stem>.mp3`` and ``force`` is off — the caller then
+    drops the download instead of overwriting it. ``overwrite`` is True when
+    ``force`` deliberately targets that same existing file in place; every
+    other returned path is freshly picked and must not clobber anything.
     """
     with _path_reservation_lock:
         base = album_dir / f"{out_stem}.mp3"
+        overwrite = False
         if base.exists():
             same_track = bool(track_id) and get_file_path(track_id) == str(base)
             if same_track and not force:
-                return base, True
-            if not same_track:
+                return base, True, False
+            if same_track:
+                overwrite = True
+            else:
                 base = _unique_path(base, reserved=_reserved_paths)
         else:
             base = _unique_path(base, reserved=_reserved_paths)
         _reserved_paths.add(str(base))
-        return base, False
+        return base, False, overwrite
+
+
+def _place_unique(part_path: Path, final_path: Path, base: Path) -> Path:
+    """Move *part_path* to a free name without clobbering an existing file.
+
+    ``os.replace`` overwrites silently, so a file that appeared after the
+    name was reserved would be destroyed. ``os.link`` creates the
+    destination only when it does not already exist (atomic on POSIX), which
+    turns that race into a ``FileExistsError`` we recover from by reserving
+    the next free ``(N)`` name. Returns the path actually written.
+    """
+    while True:
+        try:
+            os.link(part_path, final_path)
+        except FileExistsError:
+            with _path_reservation_lock:
+                final_path = _unique_path(base, reserved=_reserved_paths)
+                _reserved_paths.add(str(final_path))
+            continue
+        part_path.unlink()
+        return final_path
 
 
 def primary_artist(artist: str) -> str:
@@ -689,7 +715,7 @@ def process_track(
         # Track number lives in the ID3 TRCK tag only — filenames stay
         # "<Artist> - <Title>.mp3" so the library isn't ordered by name.
         out_stem = f"{sanitize(artist)} - {sanitize(title)}"
-        final_path, skip_existing = _claim_output_path(
+        final_path, skip_existing, overwrite = _claim_output_path(
             album_dir, out_stem, track_id=track_id, force=force
         )
 
@@ -722,7 +748,15 @@ def process_track(
                     artists=meta.get("artists") or None,
                     album_artist=_folder_artist(meta, artist),
                 )
-                os.replace(part_path, final_path)
+                if overwrite:
+                    # --force on this track's own file: replace it in place.
+                    os.replace(part_path, final_path)
+                else:
+                    # Freshly picked name: never clobber a file that appeared
+                    # at it since it was reserved.
+                    final_path = _place_unique(
+                        part_path, final_path, album_dir / f"{out_stem}.mp3"
+                    )
             except Exception as exc:
                 part_path.unlink(missing_ok=True)
                 console.print(
