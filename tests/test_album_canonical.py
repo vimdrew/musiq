@@ -245,5 +245,24 @@ class FallbackAlbumCanonicalTest(unittest.TestCase):
         self.assertFalse(any("_album_locked" in track for track in seen))
 
 
+class HandleUrlDryRunTest(unittest.TestCase):
+    def test_dry_run_album_makes_zero_metadata_requests(self):
+        tracks = [_track("t1"), _track("t2"), _track("t3")]
+        with (
+            mock.patch("musiq.downloader.resolve_entity", return_value=tracks),
+            mock.patch("musiq.downloader.itunes_search") as it,
+            mock.patch("musiq.downloader.deezer_search") as dz,
+            mock.patch("musiq.downloader.process_track") as pt,
+        ):
+            results = handle_url("https://open.spotify.com/album/abc", dry_run=True)
+
+        it.assert_not_called()
+        dz.assert_not_called()
+        pt.assert_not_called()
+        self.assertEqual(len(results), 3)
+        self.assertTrue(all(r["status"] == "dry-run" for r in results))
+        self.assertFalse(any("_album_locked" in t for t in tracks))
+
+
 if __name__ == "__main__":
     unittest.main()

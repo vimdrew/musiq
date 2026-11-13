@@ -739,15 +739,15 @@ def handle_url(
         console.print("[red]✖ No tracks found from URL[/red]")
         return []
 
-    if len(tracks) > 1 and tracks[0].get("_source_type") == "album":
-        _enrich_album_batch(tracks, no_itunes=no_itunes, no_deezer=no_deezer)
-
     if dry_run:
         console.print(f"\n[bold]Would download {len(tracks)} track(s):[/bold]")
         for t in tracks:
             a = _join_artists(t)
             console.print(f"  [cyan]{t.get('title', '?')}[/cyan] — {a}")
         return [{"status": "dry-run", "title": t.get("title", "?"), "artist": _join_artists(t), "duration": 0} for t in tracks]
+
+    if len(tracks) > 1 and tracks[0].get("_source_type") == "album":
+        _enrich_album_batch(tracks, no_itunes=no_itunes, no_deezer=no_deezer)
 
     if len(tracks) >= 3 and workers > 1:
         return _parallel_process(tracks, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, workers=workers, verbose=verbose)
