@@ -3,7 +3,10 @@ import os
 import requests
 
 from musiq.display import console
-from musiq.utils import artist_match as artist_match_confidence
+
+# Characters that separate a title from a qualifier suffix, e.g.
+# "Song (feat. X)", "Song [Remix]", "Song - Remastered".
+_TITLE_SUFFIX_SEP = " ([{-–—/,:"
 
 
 def _score_result(result: dict, title: str, artist: str) -> int:
@@ -22,11 +25,37 @@ def _score_result(result: dict, title: str, artist: str) -> int:
 
     if track.lower() == title.lower():
         score += 5
+    elif (
+        title
+        and track.lower().startswith(title.lower())
+        and track[len(title):len(title) + 1] in _TITLE_SUFFIX_SEP
+    ):
+        # Partial credit when only a qualifier ("feat.", "Remix", ...) was
+        # appended, so legitimate variants are not rejected.
+        score += 3
 
     if result.get("artistName", "").lower() == artist.lower():
         score += 3
 
     return score
+
+
+def _confidence(result: dict, title: str, artist: str) -> float:
+    """Normalise ``_score_result`` to 0..1 for a single result.
+
+    Scored against a synthetic probe carrying only the track and artist
+    names, so a legitimate match sitting on a remix/cover *album* is not
+    penalised by the collection-name heuristics that only exist to rank
+    candidates.
+    """
+    probe = {
+        "trackName": result.get("trackName", ""),
+        "artistName": result.get("artistName", ""),
+    }
+    perfect = _score_result({"trackName": title, "artistName": artist}, title, artist)
+    if perfect <= 0:
+        return 0.0
+    return max(0.0, min(1.0, _score_result(probe, title, artist) / perfect))
 
 
 def _itunes_country() -> str:
@@ -50,7 +79,7 @@ def fetch_metadata(artist: str, title: str) -> dict:
         if results:
             best = max(results, key=lambda r: _score_result(r, title, artist))
             meta = _extract(best)
-            meta["confidence"] = artist_match_confidence(artist, best.get("artistName", ""))
+            meta["confidence"] = _confidence(best, title, artist)
             return meta
     except Exception:
         pass
