@@ -632,13 +632,20 @@ def _resolve_playlist_from_embed(
             meta_by_id[futures[fut]] = fut.result()
 
     results: list[dict] = []
+    dropped = 0
     for tid in track_ids:
         entry = preview_by_id.get(tid)
         meta = meta_by_id.get(tid) or {}
         # Prefer the track's own embed metadata, falling back to the preview
         # entry for title/artist when the per-track fetch is unavailable.
-        title = meta.get("title") or (entry.get("title", "") if entry else "") or "Unknown"
+        title = meta.get("title") or (entry.get("title", "") if entry else "")
         artist = meta.get("artist") or (entry.get("subtitle", "") if entry else "")
+        # A track with no resolvable title can't be searched for or tagged,
+        # so drop it rather than download a nameless "Unknown" file.
+        if not title or title == "Unknown":
+            dropped += 1
+            vprint(f"[yellow]⚠ Skipping track {tid}: no title in embed data[/yellow]")
+            continue
         duration_ms = meta.get("duration_ms") or (entry.get("duration", 0) if entry else 0) or 0
         explicit = bool((entry or {}).get("isExplicit", False))
         # Individual cover art wins; the shared playlist cover is only a
@@ -661,8 +668,10 @@ def _resolve_playlist_from_embed(
     if not results:
         raise SpotifyError("no tracks found in playlist embed page")
 
+    skipped = f", {dropped} skipped" if dropped else ""
     vprint(
-        f"[dim][spotify] playlist via embed + spclient ({len(results)}/{total} tracks)[/dim]"
+        f"[dim][spotify] playlist via embed + spclient "
+        f"({len(results)}/{total} tracks{skipped})[/dim]"
     )
     return name, results
 
@@ -692,10 +701,17 @@ def _build_preview_only(preview: list, name: str, exc: Exception,
                 meta_by_id[futures[fut]] = fut.result()
 
     results = []
+    dropped = 0
     for entry, tid in zip(entries, tids):
         meta = meta_by_id.get(tid) or {}
         title = meta.get("title") or entry.get("title", "")
         artist = meta.get("artist") or entry.get("subtitle", "")
+        # A track with no resolvable title can't be searched for or tagged,
+        # so drop it rather than download a nameless "Unknown" file.
+        if not title or title == "Unknown":
+            dropped += 1
+            vprint(f"[yellow]⚠ Skipping track {tid}: no title in embed data[/yellow]")
+            continue
         duration_ms = meta.get("duration_ms") or entry.get("duration", 0) or 0
         cover = meta.get("cover_url") or playlist_cover
         track = _make_playlist_track(
@@ -715,11 +731,14 @@ def _build_preview_only(preview: list, name: str, exc: Exception,
     if not results:
         raise SpotifyError("no tracks found in playlist embed page") from exc
 
+    skipped = f", {dropped} skipped" if dropped else ""
     console.print(
         f"[yellow]⚠ Full playlist fetch unavailable ({exc}) — "
-        f"embed preview truncated at {len(results)} track(s)[/yellow]"
+        f"embed preview truncated at {len(results)} track(s){skipped}[/yellow]"
     )
-    vprint(f"[dim][spotify] playlist via embed ({len(results)} tracks)[/dim]")
+    vprint(
+        f"[dim][spotify] playlist via embed ({len(results)} tracks{skipped})[/dim]"
+    )
     return name, results
 
 
