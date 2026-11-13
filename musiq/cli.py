@@ -12,6 +12,7 @@ from rich import box
 from rich.markup import escape
 from rich.table import Table
 
+from musiq.audiofiles import AUDIO_EXTS
 from musiq.config import music_dir
 from musiq.display import (
     console,
@@ -520,7 +521,7 @@ def _normalize(s: str) -> str:
 
 
 def _track_parts(music_dir: Path, path: Path) -> tuple[str, str, str]:
-    """Return the (artist, album, song) an mp3 under music_dir represents."""
+    """Return the (artist, album, song) an audio file under music_dir represents."""
     rel = path.relative_to(music_dir).parts
     artist = rel[0] if len(rel) > 1 else ""
     album = rel[1] if len(rel) > 2 else ""
@@ -528,8 +529,11 @@ def _track_parts(music_dir: Path, path: Path) -> tuple[str, str, str]:
 
 
 def _find_tracks(music_dir: Path, query: str) -> list[Path]:
-    """Find library .mp3 files matching a query: substring first, then fuzzy."""
-    files = sorted(p for p in music_dir.rglob("*.mp3") if p.is_file())
+    """Find library audio files matching a query: substring first, then fuzzy."""
+    files = sorted(
+        p for p in music_dir.rglob("*")
+        if p.is_file() and p.suffix.lower() in AUDIO_EXTS
+    )
 
     def rel_str(p: Path) -> str:
         rel = p.relative_to(music_dir)
