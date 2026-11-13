@@ -7,8 +7,11 @@ same logical fields from any supported format instead of assuming MP3.
 
 from __future__ import annotations
 
+import os
 import re
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 # Formats the pipeline knows how to read/tag, and therefore scans for.
 AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
@@ -191,3 +194,61 @@ def read_audio_tags(path: Path) -> dict:
         "isrc": isrc,
         "mbid": mbid,
     }
+
+
+def is_audio_part(path: Path) -> bool:
+    """True for an ``<audio-ext>.part`` temp file (``song.flac.part``, …).
+
+    A plain ``.part``, a ``.part`` on a non-audio extension, or a normal
+    audio file never qualifies.
+    """
+    return path.suffix == ".part" and Path(path.stem).suffix.lower() in AUDIO_EXTS
+
+
+@dataclass
+class LibraryScan:
+    """Result of one library walk: audio files, ``.part`` files, and tags."""
+
+    audio: list[Path] = field(default_factory=list)
+    parts: list[Path] = field(default_factory=list)
+    tags: dict[Path, object] = field(default_factory=dict)
+
+
+def scan_library(
+    root: Path,
+    *,
+    read_tags: Callable[[Path], object] | None = None,
+    audio: bool = True,
+    parts: bool = True,
+) -> LibraryScan:
+    """Walk *root* exactly once, classifying every file by extension.
+
+    Callers used to walk the tree once per supported extension (five walks);
+    this does a single traversal and sorts the result. ``audio`` holds every
+    supported audio file and ``parts`` every ``<audio-ext>.part`` temp file.
+
+    When *read_tags* is given it is called once per audio file during the
+    walk and its result kept in ``tags``, so no caller re-opens a file just
+    to read its tags. Set *audio*/*parts* to False to skip collecting a
+    class a caller doesn't need, so one shared walk stays cheap for all.
+    """
+    scan = LibraryScan()
+    if not root.is_dir():
+        return scan
+
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            path = Path(dirpath) / name
+            if audio and path.suffix.lower() in AUDIO_EXTS:
+                if not path.is_file():
+                    continue
+                scan.audio.append(path)
+                if read_tags is not None:
+                    scan.tags[path] = read_tags(path)
+            elif parts and is_audio_part(path):
+                if path.is_file():
+                    scan.parts.append(path)
+
+    scan.audio.sort()
+    scan.parts.sort()
+    return scan

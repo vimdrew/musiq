@@ -5,7 +5,7 @@ from pathlib import Path
 import click
 from rich.table import Table
 
-from musiq.audiofiles import AUDIO_EXTS, read_audio_tags
+from musiq.audiofiles import read_audio_tags, scan_library
 from musiq.display import console, make_progress
 from musiq.history import get_all_downloads, remove_download_by_path
 from musiq.spotify import _spotify_client
@@ -329,12 +329,7 @@ def _delete_paths(paths: list[Path]) -> tuple[list[Path], list[Path]]:
 
 def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
     """Scan music_dir for duplicate tracks, print groups, and delete extras."""
-    files = sorted(
-        p
-        for ext in AUDIO_EXTS
-        for p in music_dir.rglob(f"*{ext}")
-        if p.is_file()
-    )
+    files = scan_library(music_dir, parts=False).audio
     if not files:
         console.print("[yellow]No audio files found in library[/yellow]")
         return 0

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from musiq.audiofiles import AUDIO_EXTS
+from musiq.audiofiles import scan_library as scan_audio
 from musiq.config import music_dir
 from musiq.display import console
 from musiq.downloader import sanitize
@@ -120,94 +120,91 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
     if not music_dir.is_dir():
         return issues
 
-    for artist_dir in sorted(p for p in music_dir.iterdir() if p.is_dir()):
-        if artist_dir.name.startswith(".") or artist_dir.name in ("Books", "Audio"):
+    # One walk for the whole library, reading each file's tags once.
+    scan = scan_audio(music_dir, read_tags=_read_id3_tags, parts=False)
+
+    # Group files by (artist_folder, album_folder). Values are
+    # (album_tag, title_tag) per file.
+    album_groups: dict[tuple[str, str], dict[str, list[tuple[Path, str]]]] = {}
+    # Audio files with no album tag, per album folder. A merge can only
+    # move the tagged files, so these would be left behind.
+    untagged: dict[tuple[str, str], list[Path]] = {}
+
+    for audio_file in scan.audio:
+        # Only accept standard depth: music_dir/artist_dir/album_dir/file.
+        rel = audio_file.relative_to(music_dir)
+        if len(rel.parts) != 3:
+            # Nested deeper (audiobooks) or at artist root — skip
+            continue
+        artist_folder, album_folder = rel.parts[0], rel.parts[1]
+        if artist_folder.startswith(".") or artist_folder in ("Books", "Audio"):
             continue
 
-        # Group files by (artist_folder, album_folder) within this artist dir.
-        # Values are (album_tag, title_tag) per file.
-        album_groups: dict[str, dict[str, list[tuple[Path, str]]]] = {}
-        # Audio files with no album tag, per album folder. A merge can only
-        # move the tagged files, so these would be left behind.
-        untagged: dict[str, list[Path]] = {}
+        album_tag, title_tag = scan.tags.get(audio_file, ("", ""))
+        key = (artist_folder, album_folder)
+        if not album_tag:
+            untagged.setdefault(key, []).append(audio_file)
+            continue
 
-        for ext in AUDIO_EXTS:
-            for audio_file in artist_dir.rglob(f"*{ext}"):
-                if not audio_file.is_file():
-                    continue
-                # Only accept standard depth: artist_dir/album_dir/file
-                try:
-                    rel = audio_file.relative_to(artist_dir)
-                except ValueError:
-                    continue
-                if len(rel.parts) != 2:
-                    # Nested deeper (audiobooks) or at artist root — skip
-                    continue
+        groups = album_groups.setdefault(key, {})
+        groups.setdefault(album_tag, []).append((audio_file, title_tag))
 
-                album_folder = rel.parts[0]
-                album_tag, title_tag = _read_id3_tags(audio_file)
-                if not album_tag:
-                    untagged.setdefault(album_folder, []).append(audio_file)
-                    continue
+    for (artist_folder, album_folder), tag_entries in sorted(album_groups.items()):
+        artist_dir = music_dir / artist_folder
+        tags = list(tag_entries.keys())
 
-                groups = album_groups.setdefault(album_folder, {})
-                groups.setdefault(album_tag, []).append((audio_file, title_tag))
-
-        for album_folder, tag_entries in sorted(album_groups.items()):
-            tags = list(tag_entries.keys())
-
-            if len(tags) > 1:
-                # Ambiguous: files inside one folder disagree on album tag.
-                dominant = max(tags, key=lambda t: len(tag_entries[t]))
-                all_files = [f for entries in tag_entries.values() for f, _ in entries]
-                issues.append(FolderIssue(
-                    artist_folder=artist_dir.name,
-                    album_folder=album_folder,
-                    tag_album=dominant,
-                    target_folder=sanitize(normalize_quotes(dominant)),
-                    files=all_files,
-                    untagged=untagged.get(album_folder, []),
-                    category="mixed",
-                ))
-                continue
-
-            tag_album = tags[0]
-            entries = tag_entries[tag_album]
-            files = [f for f, _ in entries]
-            target = sanitize(normalize_quotes(tag_album))
-
-            # Already correct — the folder name matches what sanitize() would
-            # produce, ignoring curly/straight quote differences.
-            if normalize_quotes(album_folder) == target:
-                continue
-
-            # Collision check first — does a target folder already exist
-            # (under either quote spelling)?
-            target_dir = _find_dir(artist_dir, target)
-            if target_dir is not None and target_dir.name != album_folder:
-                # A same-named file already inside the target → real conflict.
-                existing_names = {
-                    _file_key(f.name)
-                    for f in target_dir.iterdir()
-                    if f.is_file()
-                }
-                if any(_file_key(f.name) in existing_names for f in files):
-                    category = "collision"
-                else:
-                    # Folder exists but the file doesn't — safe to move into it.
-                    category = "merge"
-            else:
-                category = "rename"
-
+        if len(tags) > 1:
+            # Ambiguous: files inside one folder disagree on album tag.
+            dominant = max(tags, key=lambda t: len(tag_entries[t]))
+            all_files = [f for entries in tag_entries.values() for f, _ in entries]
             issues.append(FolderIssue(
-                artist_folder=artist_dir.name,
+                artist_folder=artist_folder,
                 album_folder=album_folder,
-                tag_album=tag_album,
-                target_folder=target,
-                files=files,
-                untagged=untagged.get(album_folder, []),
-                category=category,
+                tag_album=dominant,
+                target_folder=sanitize(normalize_quotes(dominant)),
+                files=all_files,
+                untagged=untagged.get((artist_folder, album_folder), []),
+                category="mixed",
             ))
+            continue
+
+        tag_album = tags[0]
+        entries = tag_entries[tag_album]
+        files = [f for f, _ in entries]
+        target = sanitize(normalize_quotes(tag_album))
+
+        # Already correct — the folder name matches what sanitize() would
+        # produce, ignoring curly/straight quote differences.
+        if normalize_quotes(album_folder) == target:
+            continue
+
+        # Collision check first — does a target folder already exist
+        # (under either quote spelling)?
+        target_dir = _find_dir(artist_dir, target)
+        if target_dir is not None and target_dir.name != album_folder:
+            # A same-named file already inside the target → real conflict.
+            existing_names = {
+                _file_key(f.name)
+                for f in target_dir.iterdir()
+                if f.is_file()
+            }
+            if any(_file_key(f.name) in existing_names for f in files):
+                category = "collision"
+            else:
+                # Folder exists but the file doesn't — safe to move into it.
+                category = "merge"
+        else:
+            category = "rename"
+
+        issues.append(FolderIssue(
+            artist_folder=artist_folder,
+            album_folder=album_folder,
+            tag_album=tag_album,
+            target_folder=target,
+            files=files,
+            untagged=untagged.get((artist_folder, album_folder), []),
+            category=category,
+        ))
 
     return issues
 

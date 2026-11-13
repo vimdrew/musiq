@@ -15,8 +15,17 @@ from pathlib import Path
 
 import click
 
-from musiq.audiofiles import AUDIO_EXTS
+from musiq.audiofiles import AUDIO_EXTS, is_audio_part, scan_library
 from musiq.display import console
+
+# AUDIO_EXTS is re-exported for callers/tests that key off the supported set.
+__all__ = [
+    "AUDIO_EXTS",
+    "DEFAULT_MIN_AGE_SECONDS",
+    "clean_parts",
+    "find_stale_parts",
+    "is_stale_part",
+]
 
 DEFAULT_MIN_AGE_SECONDS = 3600
 
@@ -36,9 +45,7 @@ def is_stale_part(path: Path) -> bool:
     qualifies (``song.mp3.part``, ``song.flac.part``, …). A plain ``.part``,
     a ``.part`` on a non-audio extension, or a normal audio file never does.
     """
-    if path.suffix != ".part":
-        return False
-    return Path(path.stem).suffix.lower() in AUDIO_EXTS
+    return is_audio_part(path)
 
 
 def find_stale_parts(
@@ -55,9 +62,7 @@ def find_stale_parts(
     if now is None:
         now = time.time()
     found: list[Path] = []
-    for path in music_dir.rglob("*.part"):
-        if not path.is_file() or not is_stale_part(path):
-            continue
+    for path in scan_library(music_dir, audio=False).parts:
         try:
             mtime = path.stat().st_mtime
         except OSError:
