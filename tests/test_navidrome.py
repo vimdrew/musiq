@@ -87,5 +87,43 @@ class GetUnplayedSongsTest(unittest.TestCase):
         self.assertEqual(len(calls), 2)
 
 
+class PlaylistWriteTest(unittest.TestCase):
+    """Playlist writes POST a form body so large songId lists fit."""
+
+    def _post(self):
+        patcher = mock.patch.object(navidrome.requests, "post")
+        post = patcher.start()
+        self.addCleanup(patcher.stop)
+        post.return_value.raise_for_status.return_value = None
+        post.return_value.json.return_value = {
+            "subsonic-response": {"status": "ok", "playlist": {"id": "pl1"}}
+        }
+        return post
+
+    def test_create_playlist_posts_300_song_ids(self):
+        ids = [f"id{i}" for i in range(300)]
+        post = self._post()
+
+        result = navidrome.create_playlist("http://nd", "u", "p", "My List", ids)
+
+        self.assertEqual(result, "pl1")
+        post.assert_called_once()
+        data = post.call_args.kwargs["data"]
+        self.assertEqual([v for k, v in data if k == "songId"], ids)
+        self.assertIn(("name", "My List"), data)
+
+    def test_update_playlist_posts_300_song_ids(self):
+        ids = [f"id{i}" for i in range(300)]
+        post = self._post()
+
+        ok = navidrome.update_playlist("http://nd", "u", "p", "pl1", ids)
+
+        self.assertTrue(ok)
+        post.assert_called_once()
+        data = post.call_args.kwargs["data"]
+        self.assertEqual([v for k, v in data if k == "songId"], ids)
+        self.assertIn(("playlistId", "pl1"), data)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -88,10 +88,16 @@ def _api_call(base_url: str, user: str, password: str, endpoint: str, **extra) -
 
 
 def _api_call_list(base_url: str, user: str, password: str, endpoint: str, params: list) -> dict:
-    """Make a Subsonic API call with an explicit param list (allows repeated keys)."""
+    """Make a Subsonic API call with the params as a POST form body.
+
+    Unlike a query string, a form body lets ``songId`` be repeated for
+    arbitrarily large playlists (hundreds of tracks) without exceeding the
+    URL length limit, so ``createPlaylist``/``updatePlaylist`` stay one
+    request regardless of playlist size.
+    """
     url = f"{base_url.rstrip('/')}/rest/{endpoint}"
-    full = [*_auth_params(user, password).items(), *params]
-    resp = requests.get(url, params=full, timeout=30)
+    data = [*_auth_params(user, password).items(), *params]
+    resp = requests.post(url, data=data, timeout=30)
     resp.raise_for_status()
     data = resp.json()
     status = data.get("subsonic-response", {})
