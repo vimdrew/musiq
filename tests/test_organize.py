@@ -163,6 +163,33 @@ class ScanLibraryTest(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertEqual(issues[0].category, "merge")
 
+    def test_scan_records_untagged_siblings(self):
+        """An untagged audio file in a merge folder is recorded on the issue."""
+        self._make_album(
+            "Gunna", "kills - Single",
+            album_tag="Gift", files=["01 - kills.mp3", "02 - untagged.mp3"],
+            title="kills",
+        )
+        self._make_album("Gunna", "Gift", files=["03 - other.mp3"])
+
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        issue = issues[0]
+        self.assertEqual(issue.category, "merge")
+        self.assertEqual([p.name for p in issue.untagged], ["02 - untagged.mp3"])
+
+    def test_scan_records_untagged_for_rename(self):
+        """Untagged siblings are recorded even when the issue is a rename."""
+        self._make_album(
+            "Gunna", "Wrong",
+            album_tag="Right", files=["01 - a.mp3", "02 - untagged.mp3"],
+            title="a",
+        )
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].category, "rename")
+        self.assertEqual([p.name for p in issues[0].untagged], ["02 - untagged.mp3"])
+
     def test_scan_detects_mismatched_flac_folder(self):
         """FLAC tags are read through mutagen.File(), not ID3."""
         if shutil.which("ffmpeg") is None:
@@ -289,6 +316,63 @@ class RenameFolderTest(unittest.TestCase):
             self.assertEqual(result, "merged")
             self.assertTrue((music / "Test" / "Target" / "01 - kills.mp3").is_file())
             self.assertFalse((music / "Test" / "Source").is_dir())
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_blocks_merge_with_untagged_files(self):
+        """A merge is refused when the source holds untagged audio."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            (music / "Test" / "Source").mkdir(parents=True)
+            (music / "Test" / "Target").mkdir(parents=True)
+            tagged = music / "Test" / "Source" / "01 - a.mp3"
+            tagged.write_bytes(b"data")
+            untagged = music / "Test" / "Source" / "02 - b.mp3"
+            untagged.write_bytes(b"data")
+            (music / "Test" / "Target" / "03 - other.mp3").write_bytes(b"data")
+
+            issue = FolderIssue(
+                artist_folder="Test", album_folder="Source",
+                tag_album="Target", target_folder="Target",
+                files=[tagged], category="merge", untagged=[untagged],
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+            self.assertEqual(result, "blocked")
+            # Nothing moved: both files stay in the source folder.
+            self.assertTrue(tagged.is_file())
+            self.assertTrue(untagged.is_file())
+            self.assertTrue((music / "Test" / "Source").is_dir())
+            self.assertFalse((music / "Test" / "Target" / "01 - a.mp3").exists())
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_rename_still_moves_untagged_files(self):
+        """A plain rename moves the whole folder, untagged files included."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            (music / "TestArtist" / "WrongName").mkdir(parents=True)
+            tagged = music / "TestArtist" / "WrongName" / "01 - a.mp3"
+            tagged.write_bytes(b"data")
+            untagged = music / "TestArtist" / "WrongName" / "02 - b.mp3"
+            untagged.write_bytes(b"data")
+
+            issue = FolderIssue(
+                artist_folder="TestArtist", album_folder="WrongName",
+                tag_album="RightName", target_folder="RightName",
+                files=[tagged], category="rename", untagged=[untagged],
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+            self.assertEqual(result, "renamed")
+            self.assertTrue(
+                (music / "TestArtist" / "RightName" / "01 - a.mp3").is_file()
+            )
+            self.assertTrue(
+                (music / "TestArtist" / "RightName" / "02 - b.mp3").is_file()
+            )
         finally:
             shutil.rmtree(tmpdir)
 
@@ -553,7 +637,25 @@ class OrganizeCommandTest(unittest.TestCase):
 
         self.assertEqual(mock_rename.call_count, 0)
         text = self.out.getvalue()
-        self.assertIn("mixed tags need manual review", text)
+        self.assertIn("mixed tags / untagged files need manual review", text)
+
+    def test_blocked_merge_reported_but_not_applied(self):
+        """A merge with untagged files is surfaced and never passed to rename_folder."""
+        issues = [
+            FolderIssue("A", "Source", "Target", "Target",
+                        [Path("/x")], "merge", [Path("/y")]),
+        ]
+        with mock.patch.object(musiq.folders, "scan_library", return_value=issues), \
+             mock.patch.object(musiq.folders, "rename_folder",
+                               return_value="merged") as mock_rename, \
+             mock.patch("musiq.cli.click.confirm", return_value=True):
+            cli.organize.callback(do_apply=True, no_navidrome=True)
+
+        self.assertEqual(mock_rename.call_count, 0)
+        text = self.out.getvalue()
+        self.assertIn("blocked (untagged files)", text)
+        self.assertIn("Blocked folders hold untagged audio files", text)
+        self.assertIn("untagged files need", text)
 
     def test_apply_merges_reported_in_summary(self):
         issues = [

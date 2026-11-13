@@ -785,7 +785,12 @@ def organize(do_apply: bool, no_navidrome: bool, yes_mode: bool = False):
     merges = [i for i in issues if i.category == "merge"]
     collisions = [i for i in issues if i.category == "collision"]
     mixed = [i for i in issues if i.category == "mixed"]
-    has_mismatches = renames or merges or collisions or mixed
+    # A merge/collision folder that also holds untagged files cannot be moved
+    # safely, so it is reported but never applied.
+    blocked = [i for i in merges + collisions if i.untagged]
+    merges = [i for i in merges if not i.untagged]
+    collisions = [i for i in collisions if not i.untagged]
+    has_mismatches = renames or merges or collisions or mixed or blocked
 
     # ── main mismatches table ────────────────────────────────────────
     table = Table(box=box.ROUNDED, title="Album-folder mismatches")
@@ -815,6 +820,13 @@ def organize(do_apply: bool, no_navidrome: bool, yes_mode: bool = False):
             f"[yellow]{escape(i.target_folder)}[/yellow] (file exists)",
             str(len(i.files)),
         )
+    for i in blocked:
+        table.add_row(
+            f"{i.artist_folder} / {escape(i.album_folder)}",
+            escape(i.tag_album),
+            f"[yellow]{escape(i.target_folder)}[/yellow] (untagged files)",
+            str(len(i.files)),
+        )
     for i in mixed:
         table.add_row(
             f"{i.artist_folder} / {escape(i.album_folder)}",
@@ -838,20 +850,34 @@ def organize(do_apply: bool, no_navidrome: bool, yes_mode: bool = False):
         parts.append(f"[green]{len(merges)}[/green] merged")
     if collisions:
         parts.append(f"[yellow]{len(collisions)}[/yellow] collision(s)")
+    if blocked:
+        parts.append(f"[yellow]{len(blocked)}[/yellow] blocked (untagged files)")
     if mixed:
         parts.append(f"[dim]{len(mixed)}[/dim] mixed tags")
     console.print("[bold]Summary:[/bold] " + " | ".join(parts))
 
+    if blocked:
+        console.print(
+            "[yellow]⚠ Blocked folders hold untagged audio files — tag or move "
+            "them before merging.[/yellow]"
+        )
+
     applicable = renames + merges + collisions
     if not do_apply:
         if not applicable:
-            console.print("[yellow]Nothing to move — mixed tags need manual review[/yellow]")
+            console.print(
+                "[yellow]Nothing to move — mixed tags / untagged files need "
+                "manual review[/yellow]"
+            )
             return
         console.print("[dim]Dry run — no changes made. Re-run with --apply to move.[/dim]")
         return
 
     if not applicable:
-        console.print("[yellow]Nothing to move — mixed tags need manual review[/yellow]")
+        console.print(
+            "[yellow]Nothing to move — mixed tags / untagged files need "
+            "manual review[/yellow]"
+        )
         return
 
     # ── apply: decide which moves to run ───────────────────────────────
@@ -881,6 +907,7 @@ def organize(do_apply: bool, no_navidrome: bool, yes_mode: bool = False):
     merged = 0
     failed = 0
     collided = 0
+    blocked_apply = 0
     for issue in selected:
         result = rename_folder(issue, dry_run=False)
         if result == "renamed":
@@ -891,12 +918,16 @@ def organize(do_apply: bool, no_navidrome: bool, yes_mode: bool = False):
             failed += 1
         elif result == "collision":
             collided += 1
+        elif result == "blocked":
+            blocked_apply += 1
 
     summary = f"[bold]Done:[/bold] {renamed} renamed, {merged} merged"
     if skipped:
         summary += f", {skipped} skipped"
     if collided:
         summary += f", {collided} collided during apply"
+    if blocked_apply:
+        summary += f", {blocked_apply} blocked"
     if failed:
         summary += f", {failed} failed"
     console.print(summary)

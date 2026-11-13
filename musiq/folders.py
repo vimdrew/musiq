@@ -24,6 +24,7 @@ class FolderIssue:
     target_folder: str
     files: list[Path] = field(repr=False, default_factory=list)
     category: str = ""  # "rename" | "merge" | "collision" | "mixed"
+    untagged: list[Path] = field(repr=False, default_factory=list)
 
 
 def _tag_text(tags, keys: tuple[str, ...]) -> str:
@@ -95,6 +96,9 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
         # Group files by (artist_folder, album_folder) within this artist dir.
         # Values are (album_tag, title_tag) per file.
         album_groups: dict[str, dict[str, list[tuple[Path, str]]]] = {}
+        # Audio files with no album tag, per album folder. A merge can only
+        # move the tagged files, so these would be left behind.
+        untagged: dict[str, list[Path]] = {}
 
         for ext in AUDIO_EXTS:
             for audio_file in artist_dir.rglob(f"*{ext}"):
@@ -112,6 +116,7 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
                 album_folder = rel.parts[0]
                 album_tag, title_tag = _read_id3_tags(audio_file)
                 if not album_tag:
+                    untagged.setdefault(album_folder, []).append(audio_file)
                     continue
 
                 groups = album_groups.setdefault(album_folder, {})
@@ -130,6 +135,7 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
                     tag_album=dominant,
                     target_folder=sanitize(dominant),
                     files=all_files,
+                    untagged=untagged.get(album_folder, []),
                     category="mixed",
                 ))
                 continue
@@ -166,6 +172,7 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
                 tag_album=tag_album,
                 target_folder=target,
                 files=files,
+                untagged=untagged.get(album_folder, []),
                 category=category,
             ))
 
@@ -181,8 +188,13 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
     a same-named file is already there.  Only those colliding files are
     skipped (and reported) — the rest of the folder still moves.
 
+    A merge into an existing folder is refused (``"blocked"``) when the
+    source folder holds untagged audio files: there is no way to know
+    whether they belong in the target, and moving the tagged files would
+    strand them.
+
     Returns one of: ``"pending"``, ``"renamed"``, ``"merged"``,
-    ``"collision"``, ``"skipped"``, ``"failed"``.
+    ``"collision"``, ``"blocked"``, ``"skipped"``, ``"failed"``.
     """
     if issue.category not in ("rename", "merge", "collision"):
         return "skipped"
@@ -195,6 +207,19 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
     target = artist_path / issue.target_folder
 
     if target.exists() and target.is_dir():
+        if not source.is_dir():
+            console.print(f"[red]✖ Source folder not found:[/red] {source}")
+            return "failed"
+
+        if issue.untagged:
+            # Without an album tag there is no way to know these files belong
+            # in the target folder, so a partial move would strand them.
+            console.print(
+                f"[yellow]⚠ Skipping merge — {len(issue.untagged)} untagged "
+                f"file(s) in {source}; tag or move them first[/yellow]"
+            )
+            return "blocked"
+
         # Target folder exists — move in every file unless a same-named file
         # is already there (the true conflict).  Colliding files are skipped
         # and reported, the others still move.
@@ -217,10 +242,6 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
                 f"[yellow]⚠ Collision — '{f.name}' already exists, "
                 f"skipping:[/yellow] {target}"
             )
-
-        if not source.is_dir():
-            console.print(f"[red]✖ Source folder not found:[/red] {source}")
-            return "failed"
 
         if not to_move:
             return "collision"
