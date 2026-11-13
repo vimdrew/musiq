@@ -361,6 +361,23 @@ class SpotifyClient:
                 if attempt:
                     return None
 
+    def get_url(self, url: str) -> dict | None:
+        """GET an absolute Spotify API URL, used to follow paging ``next`` links."""
+        if not self.configured:
+            return None
+        for attempt in range(2):
+            try:
+                resp = requests.get(url, headers=self._headers(), timeout=15)
+                if resp.status_code == 429:
+                    retry_after = int(resp.headers.get("Retry-After", 60))
+                    time.sleep(retry_after)
+                    continue
+                resp.raise_for_status()
+                return resp.json()
+            except Exception:
+                if attempt:
+                    return None
+
 
 _spotify_client = SpotifyClient()
 
@@ -402,6 +419,32 @@ def _api_to_track_dict(data: dict, track_id: str) -> dict:
     }
 
 
+def _paging_items(container: dict | None) -> list[dict]:
+    """Collect every item across a Spotify paging object, following ``next``.
+
+    The first page arrives inside the parent object; further pages are
+    fetched with the app token. Pagination stops on an empty page or when
+    ``next`` repeats, so a server that ignores the page offset (returning
+    the same page forever) cannot spin the loop.
+    """
+    if not isinstance(container, dict):
+        return []
+    items = [i for i in (container.get("items") or []) if isinstance(i, dict)]
+    next_url = container.get("next")
+    seen_next: set[str] = set()
+    while next_url and next_url not in seen_next:
+        seen_next.add(next_url)
+        page = _spotify_client.get_url(next_url)
+        if not isinstance(page, dict):
+            break
+        page_items = [i for i in (page.get("items") or []) if isinstance(i, dict)]
+        if not page_items:
+            break
+        items.extend(page_items)
+        next_url = page.get("next")
+    return items
+
+
 def _api_album_to_tracks(data: dict) -> list[dict] | None:
     album_name = data.get("name", "")
     release_date = data.get("release_date", "")
@@ -409,8 +452,7 @@ def _api_album_to_tracks(data: dict) -> list[dict] | None:
     cover_url = _best_image(data.get("images", []))
     album_artists = [a["name"] for a in data.get("artists", []) if isinstance(a, dict) and a.get("name")]
     album_artist = ", ".join(album_artists)
-    tracks_container = data.get("tracks") or {}
-    items = tracks_container.get("items", []) if isinstance(tracks_container, dict) else []
+    items = _paging_items(data.get("tracks"))
     results = []
     for item in items:
         if not isinstance(item, dict):
@@ -436,8 +478,7 @@ def _api_album_to_tracks(data: dict) -> list[dict] | None:
 
 
 def _api_playlist_to_tracks(data: dict) -> list[dict] | None:
-    tracks_container = data.get("tracks") or {}
-    items = tracks_container.get("items", []) if isinstance(tracks_container, dict) else []
+    items = _paging_items(data.get("tracks"))
     results = []
     for entry in items:
         if not isinstance(entry, dict):
@@ -516,6 +557,7 @@ def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:
     tracks: list[dict] = []
     offset = 0
     limit = 100
+    seen_ids: set[str] = set()
     while True:
         page_resp = requests.get(
             f"https://api.spotify.com/v1/playlists/{sid}/tracks",
@@ -529,6 +571,17 @@ def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:
         page = _api_playlist_to_tracks({"tracks": {"items": items}})
         if page:
             tracks.extend(page)
+        page_ids = {
+            it["track"]["id"]
+            for it in items
+            if isinstance(it, dict)
+            and isinstance(it.get("track"), dict)
+            and it["track"].get("id")
+        }
+        # A server that ignores ``offset`` returns the same page forever.
+        if not page_ids - seen_ids:
+            break
+        seen_ids |= page_ids
         if len(items) < limit or data.get("total", 0) <= offset + len(items):
             break
         offset += limit
@@ -829,7 +882,11 @@ def _spclient_track_uris(sid: str, token: str) -> tuple[int, list[str]]:
         if not page_uris:
             raise SpotifyError("spclient returned no tracks")
         seen = set(uris)
+        before = len(uris)
         uris.extend(u for u in page_uris if u not in seen)
+        # A server that ignores ``from`` re-sends the same page forever.
+        if len(uris) == before:
+            break
         offset += len(page_uris)
         if len(uris) >= total:
             break

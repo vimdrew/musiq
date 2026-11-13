@@ -68,6 +68,24 @@ class GetUnplayedSongsTest(unittest.TestCase):
         self.assertEqual(len(result), 2)
         self.assertEqual([c["songOffset"] for c in calls], [0, 2])
 
+    def test_repeated_page_does_not_loop(self):
+        """A server that ignores songOffset returns the same page forever."""
+        page = [
+            _song("1", "A", "A", play_count=0),
+            _song("2", "B", "B", play_count=0),
+        ]
+        calls = []
+
+        def fake_api_call(base_url, user, password, endpoint, **extra):
+            calls.append(extra)
+            return {"searchResult3": {"song": page}}
+
+        with mock.patch.object(navidrome, "_api_call", side_effect=fake_api_call):
+            result = navidrome.get_unplayed_songs("http://nd", "u", "p", page_size=2)
+
+        self.assertEqual([s["id"] for s in result], ["1", "2"])
+        self.assertEqual(len(calls), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

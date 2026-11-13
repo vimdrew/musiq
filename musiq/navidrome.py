@@ -193,6 +193,7 @@ def get_unplayed_songs(base_url: str, user: str, password: str, page_size: int =
     """
     songs: list[dict] = []
     offset = 0
+    seen_ids: set[str] = set()
     while True:
         status = _api_call(
             base_url, user, password, "search3",
@@ -201,6 +202,13 @@ def get_unplayed_songs(base_url: str, user: str, password: str, page_size: int =
         page = (status.get("searchResult3") or {}).get("song", [])
         if not isinstance(page, list) or not page:
             break
+        page_ids = {
+            s["id"] for s in page if isinstance(s, dict) and s.get("id")
+        }
+        # A server that ignores ``songOffset`` returns the same page forever.
+        if not page_ids - seen_ids:
+            break
+        seen_ids |= page_ids
         for s in page:
             if (s.get("playCount") or 0) == 0:
                 songs.append({
