@@ -1080,14 +1080,33 @@ def resolve_album(url: str) -> list[dict] | None:
     return _resolve_collection_from_embed("album", sid)
 
 
+_UNREADABLE_PLAYLIST_MSG = (
+    "[red]✖ Could not read playlist — it may be private or inaccessible "
+    "with the configured Spotify credentials[/red]"
+)
+
+
 def resolve_playlist(url: str) -> list[dict] | None:
     _, sid = extract_id_and_type(url)
     api_data = _spotify_client.get_playlist(sid)
     if api_data is not None:
         console.print("[dim][spotify] using API[/dim]")
-        return _api_playlist_to_tracks(api_data)
+        tracks = _api_playlist_to_tracks(api_data)
+        if not tracks:
+            # The API answered but exposed no playable tracks (private,
+            # region-locked, or genuinely empty). Say so rather than let an
+            # empty result look like a valid playlist.
+            console.print(_UNREADABLE_PLAYLIST_MSG)
+        return tracks
     console.print("[dim][spotify] using scraper[/dim]")
-    return _resolve_collection_from_embed("playlist", sid)
+    tracks = _resolve_collection_from_embed("playlist", sid)
+    if not tracks:
+        # Neither the app-token API nor the public embed could read the
+        # playlist — almost always a private/collaborative playlist the
+        # credentials cannot see. Fail loudly instead of returning an empty
+        # list that would silently download nothing.
+        console.print(_UNREADABLE_PLAYLIST_MSG)
+    return tracks
 
 
 def _resolve_collection_from_embed(kind: str, sid: str) -> list[dict] | None:
