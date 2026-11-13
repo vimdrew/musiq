@@ -1,0 +1,172 @@
+"""Format-agnostic helpers for the audio formats musiq supports.
+
+The tag *names* differ per container (ID3 for MP3, MP4 atoms for M4A, Vorbis
+comments for FLAC/Ogg/Opus). This module hides that so callers can read the
+same logical fields from any supported format instead of assuming MP3.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from mutagen import File as MutagenFile
+
+# Formats the pipeline knows how to read/tag, and therefore scans for.
+AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
+
+_TITLE_KEYS = ("title", "TIT2", "\xa9nam")
+_ARTIST_KEYS = ("artist", "TPE1", "\xa9ART")
+_ALBUM_KEYS = ("album", "TALB", "\xa9alb")
+_TRACK_KEYS = ("tracknumber", "TRCK", "trkn")
+_ISRC_KEYS = ("isrc", "----:com.apple.iTunes:ISRC")
+_MBID_KEYS = (
+    "musicbrainz_trackid",
+    "musicbrainz_recordingid",
+    "----:com.apple.iTunes:MusicBrainz Track Id",
+)
+# Keys whose mere presence means embedded cover art.
+_ART_KEYS = ("covr", "metadata_block_picture")
+
+_TRACK_NUM_RE = re.compile(r"\s*(\d+)")
+
+
+def _coerce_text(value) -> str:
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace").strip()
+    return str(value).strip()
+
+
+def _unwrap(value):
+    """Drop the frame wrapper and outer list so a scalar remains."""
+    if hasattr(value, "text"):
+        value = value.text
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+    # MP4 ``trkn`` is a list of (number, total) tuples.
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+    return value
+
+
+def _tag_value(tags, keys) -> str:
+    """First non-empty value among *keys*, coerced to a plain string."""
+    if tags is None:
+        return ""
+    for key in keys:
+        try:
+            value = tags.get(key)
+        except Exception:
+            continue
+        if not value:
+            continue
+        text = _coerce_text(_unwrap(value))
+        if text:
+            return text
+    return ""
+
+
+def _tag_join(tags, keys) -> str:
+    """Like ``_tag_value`` but joins a multi-value frame with ", "."""
+    if tags is None:
+        return ""
+    for key in keys:
+        try:
+            value = tags.get(key)
+        except Exception:
+            continue
+        if not value:
+            continue
+        if hasattr(value, "text"):
+            value = value.text
+        if isinstance(value, (list, tuple)):
+            parts = [p for p in (_coerce_text(v) for v in value) if p]
+            if parts:
+                return ", ".join(parts)
+            continue
+        text = _coerce_text(value)
+        if text:
+            return text
+    return ""
+
+
+def _track_number(tags) -> int:
+    match = _TRACK_NUM_RE.match(_tag_value(tags, _TRACK_KEYS))
+    return int(match.group(1)) if match else 0
+
+
+def _has_art(audio) -> bool:
+    tags = getattr(audio, "tags", None)
+    if tags is not None:
+        try:
+            for key in tags.keys():
+                name = str(key)
+                if name.startswith("APIC") or name in _ART_KEYS:
+                    return True
+        except Exception:
+            pass
+    return bool(getattr(audio, "pictures", None))
+
+
+def _identifiers(audio) -> tuple[str, str]:
+    """Return (isrc, musicbrainz recording id) from any supported container."""
+    tags = getattr(audio, "tags", None)
+    isrc = _tag_value(tags, _ISRC_KEYS)
+    mbid = _tag_value(tags, _MBID_KEYS)
+    if tags is None:
+        return isrc, mbid
+    # ID3 stores these in TXXX (text) and UFID (binary) frames.
+    try:
+        for frame in tags.getall("TXXX"):
+            desc = (
+                getattr(frame, "desc", "") or getattr(frame, "description", "") or ""
+            ).lower()
+            text = getattr(frame, "text", None) or []
+            value = str(text[0]) if text else ""
+            if desc == "isrc" and value and not isrc:
+                isrc = value
+            elif "musicbrainz" in desc and "recording" in desc and value and not mbid:
+                mbid = value
+    except Exception:
+        pass
+    try:
+        for frame in tags.getall("UFID"):
+            owner = (getattr(frame, "owner", "") or "").lower()
+            data = getattr(frame, "data", b"")
+            if "musicbrainz.org" in owner and data and not mbid:
+                mbid = data.decode("utf-8", "replace")
+    except Exception:
+        pass
+    return isrc, mbid
+
+
+def read_audio_tags(path: Path) -> dict:
+    """Read the common fields from any supported audio file.
+
+    Returns a dict with ``title``/``artist``/``album`` (str), ``track_num``
+    (int), ``has_art`` (bool), ``duration_sec``/``bitrate_kbps`` (float) and
+    ``isrc``/``mbid`` (str). Missing fields are empty/zero; an unreadable or
+    unsupported file yields an empty dict.
+    """
+    try:
+        audio = MutagenFile(str(path))
+    except Exception:
+        return {}
+    if audio is None:
+        return {}
+
+    tags = getattr(audio, "tags", None)
+    info = getattr(audio, "info", None)
+    raw_bitrate = getattr(info, "bitrate", 0) or 0
+    isrc, mbid = _identifiers(audio)
+    return {
+        "title": _tag_value(tags, _TITLE_KEYS),
+        "artist": _tag_join(tags, _ARTIST_KEYS),
+        "album": _tag_value(tags, _ALBUM_KEYS),
+        "track_num": _track_number(tags),
+        "has_art": _has_art(audio),
+        "duration_sec": float(getattr(info, "length", 0.0) or 0.0),
+        "bitrate_kbps": float(raw_bitrate) / 1000.0 if raw_bitrate else 0.0,
+        "isrc": isrc,
+        "mbid": mbid,
+    }

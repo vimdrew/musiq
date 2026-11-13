@@ -3,13 +3,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import click
-import eyed3
 from rich.table import Table
 
+from musiq.audiofiles import AUDIO_EXTS, read_audio_tags
 from musiq.display import console, make_progress
 from musiq.history import get_all_downloads, remove_download_by_path
 from musiq.spotify import _spotify_client
-from musiq.tagger import read_id3_tags
 
 _FEAT_RE = re.compile(
     r"\s*(?:\(|\[)?\s*(?:feat\.?|featuring|ft\.?)\b[^)\]]*(?:\)|\])?$",
@@ -98,31 +97,6 @@ def _partition_recordings(members: list[TrackFile]) -> list[list[TrackFile]]:
     return subgroups
 
 
-def _read_identifiers(tag) -> tuple[str, str]:
-    """Return (isrc, musicbrainz recording id) from TXXX/UFID frames, if present."""
-    isrc = ""
-    mbid = ""
-    if tag is None:
-        return isrc, mbid
-    try:
-        for frame in tag.frame_set.get("TXXX", []) or []:
-            description = (getattr(frame, "description", "") or "").lower()
-            values = getattr(frame, "text", None) or []
-            value = str(values[0]) if values else ""
-            if description == "isrc" and value:
-                isrc = value
-            elif "musicbrainz" in description and "recording" in description and value:
-                mbid = value
-        for frame in tag.frame_set.get("UFID", []) or []:
-            owner = (getattr(frame, "owner", "") or "").lower()
-            data = getattr(frame, "data", b"")
-            if "musicbrainz.org" in owner and data:
-                mbid = data.decode("utf-8", "replace")
-    except Exception:
-        pass
-    return isrc, mbid
-
-
 def _score_file(r: TrackFile, official_duration_ms: int | None) -> float:
     score = 0.0
     album_key = _norm_key(r.album)
@@ -144,7 +118,7 @@ def _score_file(r: TrackFile, official_duration_ms: int | None) -> float:
 
 def _read_track(path: Path) -> TrackFile | None:
     try:
-        tags = read_id3_tags(path)
+        tags = read_audio_tags(path)
         st = path.stat()
     except Exception:
         return None
@@ -153,22 +127,6 @@ def _read_track(path: Path) -> TrackFile | None:
     if not title or not artist:
         return None
 
-    duration_sec = 0.0
-    bitrate_kbps = 0.0
-    isrc = ""
-    mbid = ""
-    try:
-        audio = eyed3.load(str(path))
-        if audio is not None:
-            if audio.info is not None:
-                duration_sec = audio.info.time_secs or 0.0
-                raw = getattr(audio.info, "bit_rate", 0)
-                bitrate_kbps = raw[1] if isinstance(raw, tuple) else raw
-                bitrate_kbps = bitrate_kbps or 0.0
-            isrc, mbid = _read_identifiers(audio.tag)
-    except Exception:
-        pass
-
     return TrackFile(
         path=path,
         mtime=st.st_mtime,
@@ -176,12 +134,12 @@ def _read_track(path: Path) -> TrackFile | None:
         artist=artist,
         album=(tags.get("album") or "").strip(),
         track_num=int(tags.get("track_num") or 0),
-        has_art=bool(tags.get("images")),
-        duration_sec=float(duration_sec),
-        bitrate_kbps=float(bitrate_kbps),
+        has_art=bool(tags.get("has_art")),
+        duration_sec=float(tags.get("duration_sec") or 0.0),
+        bitrate_kbps=float(tags.get("bitrate_kbps") or 0.0),
         size_bytes=int(st.st_size),
-        isrc=isrc,
-        mbid=mbid,
+        isrc=tags.get("isrc") or "",
+        mbid=tags.get("mbid") or "",
     )
 
 
@@ -223,7 +181,7 @@ def _print_group(group: list[TrackFile], music_dir: Path) -> None:
 
 
 def _official_duration_map(paths: set[str]) -> dict[str, int]:
-    """Map absolute mp3 path -> official duration_ms, using history spotify_ids."""
+    """Map absolute audio path -> official duration_ms, using history spotify_ids."""
     if not _spotify_client.configured:
         return {}
     try:
@@ -307,9 +265,14 @@ def _delete_paths(paths: list[Path]) -> tuple[list[Path], list[Path]]:
 
 def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
     """Scan music_dir for duplicate tracks, print groups, and delete extras."""
-    files = sorted(p for p in music_dir.rglob("*.mp3") if p.is_file())
+    files = sorted(
+        p
+        for ext in AUDIO_EXTS
+        for p in music_dir.rglob(f"*{ext}")
+        if p.is_file()
+    )
     if not files:
-        console.print("[yellow]No MP3 files found in library[/yellow]")
+        console.print("[yellow]No audio files found in library[/yellow]")
         return 0
 
     records: list[TrackFile] = []

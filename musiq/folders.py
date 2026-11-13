@@ -8,12 +8,11 @@ from pathlib import Path
 from mutagen import File as MutagenFile
 from mutagen.id3 import ID3
 
+from musiq.audiofiles import AUDIO_EXTS
 from musiq.config import music_dir
 from musiq.display import console
 from musiq.downloader import sanitize
 from musiq.utils import strip_track_prefix
-
-AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
 
 
 @dataclass
