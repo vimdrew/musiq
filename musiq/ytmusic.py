@@ -1,9 +1,25 @@
+import threading
+
 from ytmusicapi import YTMusic
 
 from musiq.display import vprint
 from musiq.utils import artist_match
 
-_yt = YTMusic()
+# The YTMusic client wraps a requests.Session and is built on first use so
+# importing musiq.ytmusic stays cheap. The double-checked lock makes the
+# one-time init safe when parallel download workers race to search.
+_yt: YTMusic | None = None
+_yt_lock = threading.Lock()
+
+
+def _client() -> YTMusic:
+    global _yt
+    if _yt is None:
+        with _yt_lock:
+            if _yt is None:
+                _yt = YTMusic()
+    return _yt
+
 
 _CONFIDENCE_THRESHOLD = 0.4
 
@@ -46,7 +62,7 @@ def _score_result(result: dict, title: str, artist: str) -> int:
 def search_song(title: str, artist: str) -> dict | None:
     query = f"{title} {artist}"
     try:
-        results = _yt.search(query, filter="songs", limit=10)
+        results = _client().search(query, filter="songs", limit=10)
     except Exception as exc:
         vprint(f"[yellow]⚠ YouTube Music search failed: {exc}[/yellow]")
         return None

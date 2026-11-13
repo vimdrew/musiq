@@ -28,7 +28,6 @@ from musiq.ytmusic import search_song
 MUSIQ_DIR = Path.home() / ".musiq"
 
 _INVALID_CHARS = re.compile(r'[<>:"/\\|?*]')
-_PARALLEL_LOCK = threading.Lock()
 _CONFIDENCE_THRESHOLD = 0.6
 _DEEZER_CONFIDENCE = 0.9
 _MB_JOIN_TIMEOUT = 6.0
@@ -120,16 +119,57 @@ def sanitize(name: str) -> str:
     return _INVALID_CHARS.sub("_", name.strip())
 
 
-def _unique_path(base: Path) -> Path:
-    """Return ``base``, or ``base`` with ``" (2)"``, ``" (3)"``, ... when taken."""
-    if not base.exists():
+def _unique_path(base: Path, *, reserved: set[str] | None = None) -> Path:
+    """Return ``base``, or ``base`` with ``" (2)"``, ``" (3)"``, ... when taken.
+
+    A name is taken when the file exists on disk or — for parallel
+    downloads — when another worker has already reserved it this run
+    (``reserved``).
+    """
+    def taken(p: Path) -> bool:
+        return p.exists() or (reserved is not None and str(p) in reserved)
+
+    if not taken(base):
         return base
     n = 2
     while True:
         candidate = base.with_name(f"{base.stem} ({n}){base.suffix}")
-        if not candidate.exists():
+        if not taken(candidate):
             return candidate
         n += 1
+
+
+# Output-path reservation for parallel downloads. Two workers on the same
+# artist+title would both see "<stem>.mp3" missing and both pick it; the
+# lock makes the exists-check + ``_unique_path`` + reserve one atomic step,
+# and the set lets the next worker see a name already spoken for and move
+# on to "<stem> (2).mp3". The download and tagging stay outside the lock,
+# so ``--workers`` keeps its parallelism.
+_path_reservation_lock = threading.Lock()
+_reserved_paths: set[str] = set()
+
+
+def _claim_output_path(
+    album_dir: Path, out_stem: str, *, track_id: str, force: bool
+) -> tuple[Path, bool]:
+    """Atomically pick a free output path and reserve it.
+
+    Returns ``(path, skip)``. ``skip`` is True when this exact track
+    already owns ``<stem>.mp3`` and ``force`` is off — the caller then
+    drops the download instead of overwriting it.
+    """
+    with _path_reservation_lock:
+        base = album_dir / f"{out_stem}.mp3"
+        if base.exists():
+            same_track = bool(track_id) and get_file_path(track_id) == str(base)
+            if same_track and not force:
+                return base, True
+            if not same_track:
+                base = _unique_path(base, reserved=_reserved_paths)
+        else:
+            base = _unique_path(base, reserved=_reserved_paths)
+        _reserved_paths.add(str(base))
+        return base, False
 
 
 def primary_artist(artist: str) -> str:
@@ -632,22 +672,19 @@ def process_track(
         # Track number lives in the ID3 TRCK tag only — filenames stay
         # "<Artist> - <Title>.mp3" so the library isn't ordered by name.
         out_stem = f"{sanitize(artist)} - {sanitize(title)}"
-        final_path = album_dir / f"{out_stem}.mp3"
+        final_path, skip_existing = _claim_output_path(
+            album_dir, out_stem, track_id=track_id, force=force
+        )
 
-        if final_path.exists():
-            same_track = bool(track_id) and get_file_path(track_id) == str(final_path)
-            if same_track and not force:
-                console.print(f"[yellow]⚠ File exists at destination, skipping: {title}[/yellow]")
-                downloaded.unlink()
-                shutil.rmtree(temp_dir, ignore_errors=True)
-                total_timer.stop()
-                perf.t_total_ms = total_timer.elapsed_ms
-                perf.status = "skipped"
-                insert_perf(perf)
-                return {"status": "skipped", "title": title, "artist": artist, "duration": duration_sec}
-            # A different track already owns this filename — never overwrite it.
-            if not same_track:
-                final_path = _unique_path(final_path)
+        if skip_existing:
+            console.print(f"[yellow]⚠ File exists at destination, skipping: {title}[/yellow]")
+            downloaded.unlink()
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            total_timer.stop()
+            perf.t_total_ms = total_timer.elapsed_ms
+            perf.status = "skipped"
+            insert_perf(perf)
+            return {"status": "skipped", "title": title, "artist": artist, "duration": duration_sec}
 
         part_path = final_path.with_name(f"{final_path.name}.part")
         shutil.copy2(str(downloaded), str(part_path))
