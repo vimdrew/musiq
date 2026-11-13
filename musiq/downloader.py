@@ -814,7 +814,7 @@ def _parallel_process(tracks: list[dict], **kwargs) -> list[dict]:
             idx, track = idx_track
             try:
                 r = process_track(track, progress=progress, **track_kwargs)
-            except Exception as exc:
+            except Exception:
                 r = {"status": "failed", "title": track.get("title", "?"), "artist": _join_artists(track), "duration": 0}
             with result_lock:
                 results_map[idx] = r

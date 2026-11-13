@@ -123,16 +123,6 @@ def _fuzzy(query: str, candidate: str) -> tuple[int, float]:
     return 0, ratio
 
 
-def _fuzzy_tier(ratio: float) -> str:
-    if ratio >= _FUZZY_EXACT:
-        return "exact"
-    if ratio >= _FUZZY_CLOSE:
-        return "close"
-    if ratio >= _FUZZY_WEAK:
-        return "weak"
-    return "none"
-
-
 def _duration_signals(duration: float | None, expected: int | None) -> list[tuple[str, int]]:
     if not duration or duration <= 0:
         return []

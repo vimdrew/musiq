@@ -789,10 +789,6 @@ def extract_id_and_type(url: str) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-def parse_url(url: str) -> tuple[str, str]:
-    return extract_id_and_type(url)
-
-
 # ── Embed scraper ─────────────────────────────────────────────────
 
 def fetch_next_data(kind: str, spotify_id: str) -> dict:

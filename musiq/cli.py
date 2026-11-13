@@ -87,7 +87,6 @@ def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
     d = sum(1 for r in results if r.get("status") == "downloaded")
     s = sum(1 for r in results if r.get("status") == "skipped")
     f = sum(1 for r in results if r.get("status") == "failed")
-    dr = sum(1 for r in results if r.get("status") == "dry-run")
 
     if dry_run:
         console.print(f"\n[bold]Dry-run complete:[/bold] {len(results)} track(s)")
@@ -387,8 +386,6 @@ def search(query: tuple[str, ...], no_itunes: bool, no_deezer: bool, dry_run: bo
     table.add_column("Artist", style="magenta")
     table.add_column("Album", style="white")
     for i, r in enumerate(results[:10], 1):
-        d = r.get("duration_ms", 0) or 0
-        dur = f"{d // 60000}:{(d % 60000) // 1000:02d}"
         table.add_row(str(i), r.get("title", "?"), r.get("artist", "?"), r.get("album", "?"))
     console.print(table)
 

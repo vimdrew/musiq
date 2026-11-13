@@ -29,10 +29,6 @@ def set_verbose(enabled: bool) -> None:
     _verbose = bool(enabled)
 
 
-def is_verbose() -> bool:
-    return _verbose
-
-
 def vprint(*args, **kwargs) -> None:
     """``console.print`` for diagnostics that only ``--verbose`` shows."""
     if _verbose:
