@@ -12,7 +12,7 @@ from mutagen import File as MutagenFile
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TRCK
 from rich.console import Console
 
-from musiq import duplicates
+from musiq import duplicates, history
 from musiq.duplicates import TrackFile, _delete_paths
 
 
@@ -296,6 +296,36 @@ class ScoreFileTest(unittest.TestCase):
             sorted([b, a], key=duplicates._rank_key),
             sorted([a, b], key=duplicates._rank_key),
         )
+
+
+class DeletePathsHistoryTest(unittest.TestCase):
+    """Deleting a duplicate must not leave a history row pointing at it."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.db_dir = self.tmp / "db"
+        self.db_dir.mkdir()
+        for patcher in (
+            mock.patch.object(history, "DB_DIR", self.db_dir),
+            mock.patch.object(history, "DB_PATH", self.db_dir / "history.db"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_deleting_a_file_removes_its_history_row(self):
+        path = self.tmp / "Artist" / "Album" / "song.mp3"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"audio")
+        history.add_download("id1", "Song", "Artist", "Album", str(path))
+        self.assertEqual(history.get_file_path("id1"), str(path))
+
+        deleted, skipped = _delete_paths([path])
+
+        self.assertEqual(deleted, [path])
+        self.assertEqual(skipped, [])
+        self.assertFalse(path.exists())
+        self.assertIsNone(history.get_file_path("id1"))
 
 
 if __name__ == "__main__":

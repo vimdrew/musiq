@@ -11,7 +11,7 @@ from unittest import mock
 
 from rich.console import Console
 
-from musiq import cli
+from musiq import cli, history
 import musiq.folders
 from musiq.folders import FolderIssue, _read_id3_tags, rename_folder, scan_library
 
@@ -301,6 +301,17 @@ class ScanLibraryTest(unittest.TestCase):
 
 
 class RenameFolderTest(unittest.TestCase):
+    def setUp(self):
+        # Isolate history.db so repointing never touches the real database.
+        self.db_dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.db_dir, ignore_errors=True)
+        for patcher in (
+            mock.patch.object(history, "DB_DIR", self.db_dir),
+            mock.patch.object(history, "DB_PATH", self.db_dir / "history.db"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_dry_run_returns_pending(self):
         issue = FolderIssue(
             artist_folder="Test", album_folder="Wrong",
@@ -406,6 +417,70 @@ class RenameFolderTest(unittest.TestCase):
             )
             self.assertTrue(
                 (music / "TestArtist" / "RightName" / "02 - b.mp3").is_file()
+            )
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_rename_repoints_every_history_row_under_folder(self):
+        """Renaming a folder repoints every history row under it, in one op."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            source = music / "TestArtist" / "WrongName"
+            source.mkdir(parents=True)
+            a = source / "01 - a.mp3"
+            b = source / "02 - b.mp3"
+            nested = source / "Extras" / "bonus.mp3"
+            nested.parent.mkdir()
+            for p in (a, b, nested):
+                p.write_bytes(b"data")
+            history.add_download("id-a", "A", "TestArtist", "WrongName", str(a))
+            history.add_download("id-b", "B", "TestArtist", "WrongName", str(b))
+            history.add_download("id-c", "Bonus", "TestArtist", "WrongName", str(nested))
+
+            issue = FolderIssue(
+                artist_folder="TestArtist", album_folder="WrongName",
+                tag_album="RightName", target_folder="RightName",
+                files=[a, b], category="rename",
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+
+            self.assertEqual(result, "renamed")
+            new_dir = music / "TestArtist" / "RightName"
+            self.assertEqual(history.get_file_path("id-a"), str(new_dir / "01 - a.mp3"))
+            self.assertEqual(history.get_file_path("id-b"), str(new_dir / "02 - b.mp3"))
+            self.assertEqual(
+                history.get_file_path("id-c"), str(new_dir / "Extras" / "bonus.mp3")
+            )
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_merge_repoints_moved_history_row(self):
+        """Merging a folder into an existing target repoints the moved row."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            source = music / "Test" / "Source"
+            target = music / "Test" / "Target"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+            src_file = source / "01 - kills.mp3"
+            src_file.write_bytes(b"data")
+            (target / "02 - other.mp3").write_bytes(b"data")
+            history.add_download("id-k", "Kills", "Test", "Source", str(src_file))
+
+            issue = FolderIssue(
+                artist_folder="Test", album_folder="Source",
+                tag_album="Target", target_folder="Target",
+                files=[src_file], category="merge",
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+
+            self.assertEqual(result, "merged")
+            self.assertEqual(
+                history.get_file_path("id-k"), str(target / "01 - kills.mp3")
             )
         finally:
             shutil.rmtree(tmpdir)

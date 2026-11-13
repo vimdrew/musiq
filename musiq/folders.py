@@ -12,6 +12,7 @@ from musiq.audiofiles import AUDIO_EXTS
 from musiq.config import music_dir
 from musiq.display import console
 from musiq.downloader import sanitize
+from musiq.history import update_file_path
 from musiq.utils import strip_track_prefix
 
 # Curly single/double quotes that should be treated as their straight ASCII
@@ -283,7 +284,9 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
 
         try:
             for f in to_move:
-                f.rename(target / f.name)
+                new_path = target / f.name
+                f.rename(new_path)
+                update_file_path(str(f), str(new_path))
             try:
                 source.rmdir()
             except OSError:
@@ -304,10 +307,21 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
         console.print(f"[red]✖ Source folder not found:[/red] {source}")
         return "failed"
 
+    # Capture every file that will move (including deeper-nested and
+    # non-audio ones) so history rows can be repointed in the same
+    # operation as the rename.
+    moved = [
+        (f, target / f.relative_to(source))
+        for f in source.rglob("*")
+        if f.is_file()
+    ]
     try:
         source.rename(target)
-        console.print(f"[green]✓ Renamed:[/green] {source} → {target}")
-        return "renamed"
     except Exception as exc:
         console.print(f"[red]✖ Failed to rename {source}: {exc}[/red]")
         return "failed"
+
+    for old, new in moved:
+        update_file_path(str(old), str(new))
+    console.print(f"[green]✓ Renamed:[/green] {source} → {target}")
+    return "renamed"
