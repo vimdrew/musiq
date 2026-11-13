@@ -19,7 +19,7 @@ class SameNameCollisionTest(unittest.TestCase):
         self.existing = self.album / "Artist - Song.mp3"
         self.existing.write_bytes(b"first track")
 
-    def _process(self, video_id, *, force=False, temp_dir=None):
+    def _process(self, video_id, *, force=False, temp_dir=None, tag_error=None):
         if temp_dir is None:
             temp_dir = self.tmp / f"temp-{video_id}"
         temp_dir.mkdir(parents=True, exist_ok=True)
@@ -37,12 +37,16 @@ class SameNameCollisionTest(unittest.TestCase):
         def history_path(track_id):
             return str(self.existing) if track_id == "v1" else None
 
+        tag_mock = mock.MagicMock()
+        if tag_error is not None:
+            tag_mock.side_effect = tag_error
+
         with (
             mock.patch.object(downloader, "music_dir", return_value=self.music),
             mock.patch.object(downloader, "search_song", return_value={"video_id": "yt"}),
             mock.patch.object(downloader, "tempfile") as fake_tempfile,
             mock.patch.object(downloader, "_do_download", return_value=(downloaded, 13)),
-            mock.patch.object(downloader, "tag_file"),
+            mock.patch.object(downloader, "tag_file", tag_mock),
             mock.patch.object(downloader, "add_download") as add,
             mock.patch.object(downloader, "insert_perf") as perf,
             mock.patch.object(downloader, "get_file_path", side_effect=history_path),
@@ -91,6 +95,27 @@ class SameNameCollisionTest(unittest.TestCase):
         self.assertEqual(result["status"], "downloaded")
         self.assertEqual(self.existing.read_bytes(), b"second track")
         self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
+
+    def test_tag_failure_keeps_existing_file_and_removes_part(self):
+        result, add, _, _ = self._process(
+            "v1", force=True, tag_error=RuntimeError("tagging failed")
+        )
+
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(self.existing.read_bytes(), b"first track")
+        self.assertFalse((self.album / "Artist - Song.mp3.part").exists())
+        self.assertFalse(add.called)
+
+    def test_tag_failure_leaves_no_new_destination(self):
+        result, add, _, _ = self._process(
+            "v2", tag_error=RuntimeError("tagging failed")
+        )
+
+        self.assertEqual(result["status"], "failed")
+        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
+        self.assertFalse((self.album / "Artist - Song (2).mp3.part").exists())
+        self.assertTrue(self.existing.is_file())
+        self.assertFalse(add.called)
 
 
 if __name__ == "__main__":

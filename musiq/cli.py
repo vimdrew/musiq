@@ -1,4 +1,5 @@
 import difflib
+import os
 import re
 import shutil
 import subprocess
@@ -610,10 +611,12 @@ def fix(query: tuple[str, ...]):
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise SystemExit(1)
 
+    part_path = filepath.with_name(f"{filepath.name}.part")
     try:
-        shutil.copy2(str(downloaded), str(filepath))
+        shutil.copy2(str(downloaded), str(part_path))
     except Exception as exc:
         console.print(f"[red]✖ Failed to replace file: {exc}[/red]")
+        part_path.unlink(missing_ok=True)
         downloaded.unlink(missing_ok=True)
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise SystemExit(1)
@@ -622,8 +625,10 @@ def fix(query: tuple[str, ...]):
         shutil.rmtree(temp_dir, ignore_errors=True)
 
     try:
-        rewrite_id3_tags(filepath, tags)
+        rewrite_id3_tags(part_path, tags)
+        os.replace(part_path, filepath)
     except Exception as exc:
+        part_path.unlink(missing_ok=True)
         console.print(f"[red]✖ Failed to rewrite tags: {exc}[/red]")
         raise SystemExit(1)
 

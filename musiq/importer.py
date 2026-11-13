@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 import tempfile
@@ -275,12 +276,19 @@ def import_youtube(url: str) -> dict:
                 perf.filesize_kb = int(downloaded.stat().st_size / 1024)
                 perf.bitrate_kbps = 320
 
-            shutil.copy2(str(downloaded), str(final_path))
+            part_path = final_path.with_name(f"{final_path.name}.part")
+            shutil.copy2(str(downloaded), str(part_path))
 
             with Timer() as t_tag:
                 tags = dict(meta)
                 tags["images"] = [artwork] if artwork else []
-                rewrite_id3_tags(final_path, tags)
+                try:
+                    rewrite_id3_tags(part_path, tags)
+                    os.replace(part_path, final_path)
+                except Exception as exc:
+                    part_path.unlink(missing_ok=True)
+                    console.print(f"[red]✖ Failed to write tags: {exc}[/red]")
+                    return {"status": "failed", "title": title, "artist": artist, "message": str(exc)}
                 t_tag.stop()
                 perf.t_tag_ms = t_tag.elapsed_ms
 

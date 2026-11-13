@@ -556,14 +556,15 @@ def process_track(
             if not same_track:
                 final_path = _unique_path(final_path)
 
-        shutil.copy2(str(downloaded), str(final_path))
+        part_path = final_path.with_name(f"{final_path.name}.part")
+        shutil.copy2(str(downloaded), str(part_path))
         downloaded.unlink()
         shutil.rmtree(temp_dir, ignore_errors=True)
 
         with Timer() as ttag:
             try:
                 tag_file(
-                    final_path,
+                    part_path,
                     title=title,
                     artist=primary_artist(artist),
                     album=album,
@@ -574,8 +575,16 @@ def process_track(
                     artists=meta.get("artists") or None,
                     album_artist=_folder_artist(meta, artist),
                 )
+                os.replace(part_path, final_path)
             except Exception:
+                part_path.unlink(missing_ok=True)
                 console.print(f"  [yellow]⚠ Tags not written for {title}[/yellow]")
+                perf.t_tag_ms = ttag.elapsed_ms
+                total_timer.stop()
+                perf.t_total_ms = total_timer.elapsed_ms
+                perf.status = "failed"
+                insert_perf(perf)
+                return {"status": "failed", "title": title, "artist": artist, "duration": duration_sec}
         perf.t_tag_ms = ttag.elapsed_ms
 
     perf.t_total_ms = total_timer.elapsed_ms
