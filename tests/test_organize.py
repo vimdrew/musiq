@@ -220,7 +220,7 @@ class RenameFolderTest(unittest.TestCase):
                 tag_album="RightName", target_folder="RightName",
                 files=[], category="rename",
             )
-            with mock.patch("musiq.folders.Path.home", return_value=tmpdir):
+            with mock.patch("musiq.folders.music_dir", return_value=music):
                 result = rename_folder(issue, dry_run=False)
             self.assertEqual(result, "renamed")
             self.assertTrue((music / "TestArtist" / "RightName").is_dir())
@@ -244,7 +244,7 @@ class RenameFolderTest(unittest.TestCase):
                 tag_album="Target", target_folder="Target",
                 files=[src_file], category="merge",
             )
-            with mock.patch("musiq.folders.Path.home", return_value=tmpdir):
+            with mock.patch("musiq.folders.music_dir", return_value=music):
                 result = rename_folder(issue, dry_run=False)
             self.assertEqual(result, "merged")
             self.assertTrue((music / "Test" / "Target" / "01 - kills.mp3").is_file())
@@ -267,7 +267,7 @@ class RenameFolderTest(unittest.TestCase):
                 tag_album="Target", target_folder="Target",
                 files=[src_file], category="merge",
             )
-            with mock.patch("musiq.folders.Path.home", return_value=tmpdir):
+            with mock.patch("musiq.folders.music_dir", return_value=music):
                 result = rename_folder(issue, dry_run=False)
             self.assertEqual(result, "collision")
             self.assertTrue((music / "Test" / "Source").is_dir())
@@ -295,7 +295,7 @@ class RenameFolderTest(unittest.TestCase):
                 tag_album="Target", target_folder="Target",
                 files=[blocked, moves], category="merge",
             )
-            with mock.patch("musiq.folders.Path.home", return_value=tmpdir):
+            with mock.patch("musiq.folders.music_dir", return_value=music):
                 result = rename_folder(issue, dry_run=False)
             self.assertEqual(result, "collision")
             self.assertTrue((music / "Test" / "Target" / "02 - other.mp3").is_file())
@@ -324,7 +324,7 @@ class RenameFolderTest(unittest.TestCase):
                 tag_album="Target", target_folder="Target",
                 files=[blocked, moves], category="collision",
             )
-            with mock.patch("musiq.folders.Path.home", return_value=tmpdir):
+            with mock.patch("musiq.folders.music_dir", return_value=music):
                 result = rename_folder(issue, dry_run=False)
             self.assertEqual(result, "collision")
             self.assertTrue((music / "Test" / "Target" / "02 - other.mp3").is_file())
@@ -337,7 +337,7 @@ class RenameFolderTest(unittest.TestCase):
             tag_album="Nope", target_folder="Nope",
             files=[], category="rename",
         )
-        with mock.patch("musiq.folders.Path.home", return_value=Path(tempfile.mkdtemp())):
+        with mock.patch("musiq.folders.music_dir", return_value=Path(tempfile.mkdtemp())):
             result = rename_folder(issue, dry_run=False)
         self.assertEqual(result, "failed")
 
