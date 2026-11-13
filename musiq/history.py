@@ -142,6 +142,23 @@ def get_all_downloads():
     return rows
 
 
+def update_file_path(old_path: str, new_path: str) -> int:
+    """Repoint history rows from old_path to new_path, returning rows changed.
+
+    Used when a file is renamed on disk (e.g. ``musiq rename-files``) so the
+    history keeps resolving to the file that actually exists.
+    """
+    with _lock:
+        conn = get_conn()
+        cur = conn.execute(
+            "UPDATE downloads SET file_path = ? WHERE file_path = ?",
+            (new_path, old_path),
+        )
+        conn.commit()
+        conn.close()
+    return cur.rowcount
+
+
 def remove_download_by_path(file_path: str) -> int:
     """Delete history rows whose file_path matches, returning rows deleted."""
     with _lock:
