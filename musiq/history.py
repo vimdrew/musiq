@@ -171,46 +171,70 @@ def remove_download_by_path(file_path: str) -> int:
     return cur.rowcount
 
 
-def _resolve_moved(path: Path, by_name: dict[str, Path]) -> Path | None:
-    """Find where a missing *path*'s file moved to, or None.
+def _same_artist_candidates(path: Path, by_name: dict[str, list[Path]]) -> list[Path]:
+    """Files named like *path* under the same artist folder as *path*.
+
+    The library layout is ``<music_dir>/<artist>/<album>/<file>``. A missing
+    row can move between album folders of the same artist, but a same-named
+    file under a different artist is a different track, so it is not a
+    candidate for repointing.
+    """
+    artist_folder = path.parent.parent
+    return [p for p in by_name.get(path.name, []) if p.parent.parent == artist_folder]
+
+
+def _resolve_moved(
+    path: Path, by_name: dict[str, list[Path]]
+) -> tuple[Path | None, list[Path]]:
+    """Find where a missing *path*'s file moved to.
 
     Two recovery rules, in order:
     1. the same file in the same folder with a leading ``NN - `` track
-       prefix stripped from its name;
-    2. a file with the same name anywhere else in the library.
+       prefix stripped from its name (deterministic: exactly one target);
+    2. a file with the same name under the same artist folder, but only
+       when exactly one such candidate exists.
+
+    Returns ``(new_path, candidates)``. When rule 1 matches, ``new_path`` is
+    the file and ``candidates`` is empty. Otherwise ``new_path`` is None and
+    ``candidates`` holds the same-name files under the artist folder; the
+    caller treats 2+ candidates as ambiguous and 0 as missing.
     """
     stripped = strip_track_prefix(path.stem)
     if stripped != path.stem:
         candidate = path.with_name(stripped + path.suffix)
         if candidate.is_file():
-            return candidate
-    candidate = by_name.get(path.name)
-    if candidate is not None and candidate.is_file():
-        return candidate
-    return None
+            return candidate, []
+    candidates = _same_artist_candidates(path, by_name)
+    if len(candidates) == 1:
+        return candidates[0], []
+    return None, candidates
 
 
 def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
     """Reconcile downloads rows against the files actually on disk.
 
     Every row whose ``file_path`` no longer exists is first offered a
-    repoint (see ``_resolve_moved``); only rows with no recoverable file
-    are treated as missing. Nothing is written unless *apply* is True.
+    repoint (see ``_resolve_moved``). A row is left alone when 2+ same-name
+    candidates exist under its artist folder (ambiguous); only rows with no
+    recoverable file are treated as missing. Nothing is written unless
+    *apply* is True.
 
-    Returns ``{"total", "repointed", "missing"}`` where ``repointed`` is a
-    list of ``(spotify_id, old_path, new_path)`` and ``missing`` is a list
-    of ``(spotify_id, file_path)``.
+    Returns ``{"total", "repointed", "missing", "ambiguous"}`` where
+    ``repointed`` is a list of ``(spotify_id, old_path, new_path)``,
+    ``missing`` is a list of ``(spotify_id, file_path)`` and ``ambiguous``
+    is a list of ``(spotify_id, file_path, candidate_paths)``.
     """
     rows = get_all_downloads()
 
-    by_name: dict[str, Path] = {}
+    by_name: dict[str, list[Path]] = {}
     if music_dir.is_dir():
         for p in sorted(music_dir.rglob("*")):
             if p.is_file():
-                by_name.setdefault(p.name, p)
+                by_name.setdefault(p.name, []).append(p)
 
     repointed: list[tuple[str, str, str]] = []
     missing: list[tuple[str, str]] = []
+    ambiguous: list[tuple[str, str, list[str]]] = []
     for sid, _title, _artist, _album, fp, _ts in rows:
         if not fp:
             missing.append((sid, fp or ""))
@@ -218,9 +242,11 @@ def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
         path = Path(fp)
         if path.exists():
             continue
-        new = _resolve_moved(path, by_name)
+        new, candidates = _resolve_moved(path, by_name)
         if new is not None:
             repointed.append((sid, fp, str(new)))
+        elif candidates:
+            ambiguous.append((sid, fp, [str(c) for c in candidates]))
         else:
             missing.append((sid, fp))
 
@@ -229,8 +255,15 @@ def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
             update_file_path(old, new)
         for _sid, fp in missing:
             remove_download_by_path(fp)
+        # Ambiguous rows are deliberately left untouched: 2+ same-name files
+        # under the artist folder mean we cannot tell which one is this row.
 
-    return {"total": len(rows), "repointed": repointed, "missing": missing}
+    return {
+        "total": len(rows),
+        "repointed": repointed,
+        "missing": missing,
+        "ambiguous": ambiguous,
+    }
 
 
 def clear_downloads():

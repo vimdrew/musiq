@@ -426,25 +426,34 @@ def history(clear_flag: bool, prune_flag: bool, apply_flag: bool):
         result = prune_history(_music_dir(), apply=apply_flag)
         repointed = result["repointed"]
         missing = result["missing"]
+        ambiguous = result["ambiguous"]
 
         for _sid, old, new in repointed:
             console.print(f"[green]✓ Repointed:[/green] {old} → {new}")
+        for _sid, fp, candidates in ambiguous:
+            console.print(
+                f"[yellow]? Ambiguous:[/yellow] {fp} — "
+                f"{len(candidates)} same-name file(s) under this artist, left as-is:"
+            )
+            for candidate in candidates:
+                console.print(f"    [dim]{candidate}[/dim]")
         for _sid, fp in missing:
             console.print(f"[yellow]✖ Missing:[/yellow] {fp or '(no path recorded)'}")
 
-        if not repointed and not missing:
+        if not repointed and not missing and not ambiguous:
             console.print("[green]✓ No drift — every history row resolves to a file[/green]")
             return
 
+        ambiguous_note = f", {len(ambiguous)} ambiguous (kept)" if ambiguous else ""
         if apply_flag:
             console.print(
                 f"[green]Pruned:[/green] {len(repointed)} repointed, "
-                f"{len(missing)} row(s) deleted"
+                f"{len(missing)} row(s) deleted{ambiguous_note}"
             )
         else:
             console.print(
                 f"[dim]Dry run — {len(repointed)} row(s) would be repointed, "
-                f"{len(missing)} row(s) would be deleted. "
+                f"{len(missing)} row(s) would be deleted{ambiguous_note}. "
                 f"Re-run with --apply to update history.db.[/dim]"
             )
         return
