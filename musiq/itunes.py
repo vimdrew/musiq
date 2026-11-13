@@ -1,4 +1,5 @@
 import os
+import threading
 
 import requests
 
@@ -7,6 +8,12 @@ from musiq.display import console
 # Characters that separate a title from a qualifier suffix, e.g.
 # "Song (feat. X)", "Song [Remix]", "Song - Remastered".
 _TITLE_SUFFIX_SEP = " ([{-–—/,:"
+
+# Album batches and parallel workers routinely look up the same
+# (artist, title) more than once; the catalog answer doesn't change within
+# a run, so remember it. Keyed by country too, since that changes results.
+_METADATA_CACHE: dict[tuple[str, str, str], dict] = {}
+_METADATA_CACHE_LOCK = threading.Lock()
 
 
 def _score_result(result: dict, title: str, artist: str) -> int:
@@ -63,6 +70,20 @@ def _itunes_country() -> str:
 
 
 def fetch_metadata(artist: str, title: str) -> dict:
+    country = _itunes_country()
+    key = (artist, title, country)
+    with _METADATA_CACHE_LOCK:
+        cached = _METADATA_CACHE.get(key)
+    if cached is not None:
+        return dict(cached)
+
+    result = _fetch_metadata_uncached(artist, title, country)
+    with _METADATA_CACHE_LOCK:
+        _METADATA_CACHE[key] = result
+    return dict(result)
+
+
+def _fetch_metadata_uncached(artist: str, title: str, country: str) -> dict:
     try:
         resp = requests.get(
             "https://itunes.apple.com/search",
@@ -70,7 +91,7 @@ def fetch_metadata(artist: str, title: str) -> dict:
                 "term": f"{artist} {title}",
                 "entity": "song",
                 "limit": 5,
-                "country": _itunes_country(),
+                "country": country,
             },
             timeout=10,
         )

@@ -29,6 +29,14 @@ class ScoreResultTest(unittest.TestCase):
 
 
 class FetchMetadataConfidenceTest(unittest.TestCase):
+    def setUp(self):
+        # `fetch_metadata` caches by (artist, title, country); these cases
+        # deliberately vary the mocked response for the same query.
+        itunes._METADATA_CACHE.clear()
+
+    def tearDown(self):
+        itunes._METADATA_CACHE.clear()
+
     def _fetch(self, results):
         resp = mock.Mock()
         resp.raise_for_status = lambda: None

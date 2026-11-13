@@ -158,6 +158,90 @@ class EnrichAlbumBatchTest(unittest.TestCase):
         self.assertNotIn("_album_locked", tracks[0])
 
 
+class ParallelEnrichTest(unittest.TestCase):
+    def setUp(self):
+        from musiq import itunes
+
+        itunes._METADATA_CACHE.clear()
+
+    def tearDown(self):
+        from musiq import itunes
+
+        itunes._METADATA_CACHE.clear()
+
+    def test_per_track_results_land_on_the_right_track(self):
+        tracks = [_track("t1"), _track("t2"), _track("t3")]
+
+        def fake_itunes(artist, title):
+            if title.endswith("t3"):
+                return _itunes(genre="Rock", year="2023")
+            return _itunes()
+
+        with (
+            mock.patch("musiq.downloader.itunes_search", side_effect=fake_itunes),
+            mock.patch("musiq.downloader.deezer_search", return_value=_deezer()),
+        ):
+            _enrich_album_batch(tracks)
+
+        self.assertEqual(
+            [t["_itunes_cache"]["genre"] for t in tracks],
+            ["Alternative", "Alternative", "Rock"],
+        )
+        # Majority vote is unchanged by running the lookups concurrently.
+        for track in tracks:
+            self.assertEqual(track["resolved_genre"], "Alternative")
+            self.assertEqual(track["resolved_year"], "2024")
+            self.assertEqual(track["album"], "Madra")
+            self.assertTrue(track["_album_locked"])
+
+    def test_lookups_run_concurrently(self):
+        import threading
+        import time
+
+        tracks = [_track(f"t{i}") for i in range(1, 4)]
+        state = {"active": 0, "peak": 0}
+        lock = threading.Lock()
+
+        def fake_itunes(artist, title):
+            with lock:
+                state["active"] += 1
+                state["peak"] = max(state["peak"], state["active"])
+            time.sleep(0.05)
+            with lock:
+                state["active"] -= 1
+            return _itunes()
+
+        with (
+            mock.patch("musiq.downloader.itunes_search", side_effect=fake_itunes),
+            mock.patch("musiq.downloader.deezer_search", return_value=_deezer()),
+        ):
+            _enrich_album_batch(tracks)
+
+        self.assertGreaterEqual(state["peak"], 2)
+
+    def test_itunes_429_degrades_to_no_metadata_for_each_track(self):
+        tracks = [_track("t1"), _track("t2"), _track("t3")]
+
+        class _Err:
+            def raise_for_status(self):
+                raise RuntimeError("429 Too Many Requests")
+
+            def json(self):
+                return {}
+
+        with (
+            mock.patch("musiq.itunes.requests.get", return_value=_Err()),
+            mock.patch("musiq.downloader.deezer_search", return_value=_deezer()),
+        ):
+            _enrich_album_batch(tracks)  # must not raise
+
+        for track in tracks:
+            self.assertEqual(track["_itunes_cache"].get("confidence"), 0.0)
+            self.assertEqual(track["_itunes_cache"].get("album"), "")
+            self.assertEqual(track["album"], "Madra")
+            self.assertTrue(track["_album_locked"])
+
+
 class HandleUrlCanonicalTest(unittest.TestCase):
     def test_album_batch_rogue_deezer_does_not_split_album(self):
         tracks = [

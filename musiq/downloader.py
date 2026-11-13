@@ -293,6 +293,31 @@ def _canonical_album(tracks: list[dict]) -> str:
     return max(sorted(votes), key=key)
 
 
+def _lookup_batch(fn, tracks: list[dict]) -> list[dict]:
+    """Run a per-track metadata lookup concurrently, preserving track order.
+
+    The lookups are independent network calls, so a batch would otherwise
+    pay their latency one track at a time. ``ThreadPoolExecutor.map`` yields
+    results in input order, which keeps the vote accumulation below
+    deterministic. A lookup that raises is treated as "no metadata" for
+    that track rather than aborting the whole album.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not tracks:
+        return []
+
+    def _safe(track: dict) -> dict:
+        try:
+            return fn(_join_artists(track), track.get("title", "")) or {}
+        except Exception:
+            return {}
+
+    workers = min(3, len(tracks))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_safe, tracks))
+
+
 def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deezer: bool = False) -> None:
     """Enrich an album batch once, so every track shares one canonical album.
 
@@ -310,11 +335,7 @@ def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deeze
         genre_votes: dict[str, int] = {}
         year_votes: dict[str, int] = {}
         vprint("[dim]Fetching iTunes metadata (genre/year enrichment)...[/dim]")
-        for track in tracks:
-            meta = itunes_search(
-                _join_artists(track),
-                track.get("title", ""),
-            )
+        for track, meta in zip(tracks, _lookup_batch(itunes_search, tracks)):
             if meta:
                 sid = track.get("id", "")
                 if sid:
@@ -337,11 +358,7 @@ def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deeze
     if not no_deezer:
         deezer_cache: dict[str, dict] = {}
         vprint("[dim]Fetching Deezer metadata (album correction)...[/dim]")
-        for track in tracks:
-            dm = deezer_search(
-                _join_artists(track),
-                track.get("title", ""),
-            )
+        for track, dm in zip(tracks, _lookup_batch(deezer_search, tracks)):
             if dm and dm.get("ok"):
                 sid = track.get("id", "")
                 if sid:
