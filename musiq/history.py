@@ -2,6 +2,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
+from musiq.utils import strip_track_prefix
+
 DB_DIR = Path.home() / ".musiq"
 DB_PATH = DB_DIR / "history.db"
 
@@ -167,6 +169,68 @@ def remove_download_by_path(file_path: str) -> int:
         conn.commit()
         conn.close()
     return cur.rowcount
+
+
+def _resolve_moved(path: Path, by_name: dict[str, Path]) -> Path | None:
+    """Find where a missing *path*'s file moved to, or None.
+
+    Two recovery rules, in order:
+    1. the same file in the same folder with a leading ``NN - `` track
+       prefix stripped from its name;
+    2. a file with the same name anywhere else in the library.
+    """
+    stripped = strip_track_prefix(path.stem)
+    if stripped != path.stem:
+        candidate = path.with_name(stripped + path.suffix)
+        if candidate.is_file():
+            return candidate
+    candidate = by_name.get(path.name)
+    if candidate is not None and candidate.is_file():
+        return candidate
+    return None
+
+
+def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
+    """Reconcile downloads rows against the files actually on disk.
+
+    Every row whose ``file_path`` no longer exists is first offered a
+    repoint (see ``_resolve_moved``); only rows with no recoverable file
+    are treated as missing. Nothing is written unless *apply* is True.
+
+    Returns ``{"total", "repointed", "missing"}`` where ``repointed`` is a
+    list of ``(spotify_id, old_path, new_path)`` and ``missing`` is a list
+    of ``(spotify_id, file_path)``.
+    """
+    rows = get_all_downloads()
+
+    by_name: dict[str, Path] = {}
+    if music_dir.is_dir():
+        for p in sorted(music_dir.rglob("*")):
+            if p.is_file():
+                by_name.setdefault(p.name, p)
+
+    repointed: list[tuple[str, str, str]] = []
+    missing: list[tuple[str, str]] = []
+    for sid, _title, _artist, _album, fp, _ts in rows:
+        if not fp:
+            missing.append((sid, fp or ""))
+            continue
+        path = Path(fp)
+        if path.exists():
+            continue
+        new = _resolve_moved(path, by_name)
+        if new is not None:
+            repointed.append((sid, fp, str(new)))
+        else:
+            missing.append((sid, fp))
+
+    if apply:
+        for _sid, old, new in repointed:
+            update_file_path(old, new)
+        for _sid, fp in missing:
+            remove_download_by_path(fp)
+
+    return {"total": len(rows), "repointed": repointed, "missing": missing}
 
 
 def clear_downloads():

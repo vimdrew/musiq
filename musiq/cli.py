@@ -411,11 +411,44 @@ def search(query: tuple[str, ...], no_itunes: bool, no_deezer: bool, dry_run: bo
 
 @cli.command()
 @click.option("--clear", "clear_flag", is_flag=True, help="Clear download history")
-def history(clear_flag: bool):
-    """Show or clear download history."""
+@click.option("--prune", "prune_flag", is_flag=True,
+              help="Drop rows whose file no longer exists (dry-run by default)")
+@click.option("--apply", "apply_flag", is_flag=True,
+              help="Actually write changes made by --prune")
+def history(clear_flag: bool, prune_flag: bool, apply_flag: bool):
+    """Show, clear, or prune download history."""
     if clear_flag:
         clear_downloads()
         console.print("[green]History cleared[/green]")
+        return
+
+    if prune_flag:
+        from musiq.history import prune_history
+
+        result = prune_history(_music_dir(), apply=apply_flag)
+        repointed = result["repointed"]
+        missing = result["missing"]
+
+        for _sid, old, new in repointed:
+            console.print(f"[green]✓ Repointed:[/green] {old} → {new}")
+        for _sid, fp in missing:
+            console.print(f"[yellow]✖ Missing:[/yellow] {fp or '(no path recorded)'}")
+
+        if not repointed and not missing:
+            console.print("[green]✓ No drift — every history row resolves to a file[/green]")
+            return
+
+        if apply_flag:
+            console.print(
+                f"[green]Pruned:[/green] {len(repointed)} repointed, "
+                f"{len(missing)} row(s) deleted"
+            )
+        else:
+            console.print(
+                f"[dim]Dry run — {len(repointed)} row(s) would be repointed, "
+                f"{len(missing)} row(s) would be deleted. "
+                f"Re-run with --apply to update history.db.[/dim]"
+            )
         return
 
     rows = get_all_downloads()
