@@ -27,6 +27,20 @@ _TRAILING_SEP_RE = re.compile(r"[\s\-–—]+$")
 
 _GENERIC_ALBUMS = {"", "playlist", "unknown", "various artists", "single", "ep"}
 
+# Score bonus for a lossless copy, so it outranks a lossy one at matching
+# duration (a 320k MP3 and a FLAC otherwise score identically).
+_LOSSLESS_BONUS = 1.0
+
+# Human labels for whichever scored factor made one file the KEEP.
+_REASON_LABELS = {
+    "lossless": "lossless",
+    "duration": "closer duration",
+    "bitrate": "higher bitrate",
+    "album": "album tag",
+    "track": "track number",
+    "art": "cover art",
+}
+
 
 @dataclass
 class TrackFile:
@@ -41,8 +55,10 @@ class TrackFile:
     bitrate_kbps: float = 0.0
     size_bytes: int = 0
     score: float = 0.0
+    lossless: bool = False
     isrc: str = ""
     mbid: str = ""
+    keep_reason: str = ""
 
 
 def _norm_key(s: str) -> str:
@@ -97,23 +113,65 @@ def _partition_recordings(members: list[TrackFile]) -> list[list[TrackFile]]:
     return subgroups
 
 
-def _score_file(r: TrackFile, official_duration_ms: int | None) -> float:
-    score = 0.0
+def _score_components(r: TrackFile, official_duration_ms: int | None) -> dict[str, float]:
+    """Per-factor score, so a KEEP decision can explain which factor decided it."""
     album_key = _norm_key(r.album)
-    if album_key and album_key not in _GENERIC_ALBUMS:
-        score += 2.0
-    if r.track_num and r.track_num > 0:
-        score += 1.5
-    if r.has_art:
-        score += 1.5
     if official_duration_ms and r.duration_sec > 0:
         drift = abs(r.duration_sec - official_duration_ms / 1000)
-        score += 3.0 * max(0.0, 1.0 - drift / 30)
+        duration_score = 3.0 * max(0.0, 1.0 - drift / 30)
+    else:
+        duration_score = 0.0
     if r.bitrate_kbps:
-        score += 1.5 * min(1.0, r.bitrate_kbps / 320)
+        bitrate_score = 1.5 * min(1.0, r.bitrate_kbps / 320)
     elif r.size_bytes:
-        score += 1.5 * min(1.0, r.size_bytes / (8 * 1024 * 1024))
-    return round(score, 3)
+        bitrate_score = 1.5 * min(1.0, r.size_bytes / (8 * 1024 * 1024))
+    else:
+        bitrate_score = 0.0
+    return {
+        "album": 2.0 if album_key and album_key not in _GENERIC_ALBUMS else 0.0,
+        "track": 1.5 if r.track_num and r.track_num > 0 else 0.0,
+        "art": 1.5 if r.has_art else 0.0,
+        "duration": duration_score,
+        # A lossless copy always beats a lossy one that ties on everything
+        # else (e.g. a 320k MP3 and a FLAC at the same duration).
+        "lossless": _LOSSLESS_BONUS if r.lossless else 0.0,
+        "bitrate": bitrate_score,
+    }
+
+
+def _score_file(r: TrackFile, official_duration_ms: int | None) -> float:
+    return round(sum(_score_components(r, official_duration_ms).values()), 3)
+
+
+def _rank_key(r: TrackFile) -> tuple:
+    """Total order for picking the copy to keep; independent of input order."""
+    return (
+        -r.score,
+        not r.lossless,
+        -r.bitrate_kbps,
+        -r.size_bytes,
+        r.mtime,
+        str(r.path),
+    )
+
+
+def _keep_reason(
+    best: TrackFile, other: TrackFile, durations: dict[str, int]
+) -> str:
+    """Explain why *best* is kept over *other* (the runner-up)."""
+    best_c = _score_components(best, durations.get(str(best.path)))
+    other_c = _score_components(other, durations.get(str(other.path)))
+    for key in ("lossless", "duration", "bitrate", "album", "track", "art"):
+        if best_c[key] > other_c[key]:
+            return _REASON_LABELS[key]
+    # Every scored factor ties — the deterministic tie-breakers decide.
+    if best.bitrate_kbps != other.bitrate_kbps:
+        return "higher bitrate"
+    if best.size_bytes != other.size_bytes:
+        return "larger file"
+    if best.mtime != other.mtime:
+        return "older copy"
+    return "first by path"
 
 
 def _read_track(path: Path) -> TrackFile | None:
@@ -138,6 +196,7 @@ def _read_track(path: Path) -> TrackFile | None:
         duration_sec=float(tags.get("duration_sec") or 0.0),
         bitrate_kbps=float(tags.get("bitrate_kbps") or 0.0),
         size_bytes=int(st.st_size),
+        lossless=bool(tags.get("lossless")),
         isrc=tags.get("isrc") or "",
         mbid=tags.get("mbid") or "",
     )
@@ -166,7 +225,12 @@ def _print_group(group: list[TrackFile], music_dir: Path) -> None:
         rel = str(r.path.relative_to(music_dir))
         dur = f"{int(r.duration_sec // 60)}:{int(r.duration_sec % 60):02d}" if r.duration_sec else "--:--"
         bit = f"{r.bitrate_kbps:.0f}k" if r.bitrate_kbps else "--"
-        mark = "[green]KEEP[/green]" if i == 1 else "[yellow]DELETE?[/yellow]"
+        if i == 1:
+            mark = "[green]KEEP[/green]"
+            if r.keep_reason:
+                mark += f" [dim]({r.keep_reason})[/dim]"
+        else:
+            mark = "[yellow]DELETE?[/yellow]"
         table.add_row(
             str(i),
             rel,
@@ -305,7 +369,10 @@ def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
                 continue
             for r in subgroup:
                 r.score = _score_file(r, durations.get(str(r.path)))
-            subgroup.sort(key=lambda r: (-r.score, r.mtime))
+            subgroup.sort(key=_rank_key)
+            subgroup[0].keep_reason = _keep_reason(
+                subgroup[0], subgroup[1], durations
+            )
             groups.append(list(subgroup))
     groups.sort(key=lambda g: (g[0].artist, g[0].title))
 

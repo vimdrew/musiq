@@ -15,6 +15,10 @@ from mutagen import File as MutagenFile
 # Formats the pipeline knows how to read/tag, and therefore scans for.
 AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
 
+# Extensions that are lossless by definition. (ALAC inside an .m4a is caught
+# separately via the MP4 codec.)
+_LOSSLESS_EXTS = {".flac", ".wav", ".aiff", ".aif", ".alac"}
+
 _TITLE_KEYS = ("title", "TIT2", "\xa9nam")
 _ARTIST_KEYS = ("artist", "TPE1", "\xa9ART")
 _ALBUM_KEYS = ("album", "TALB", "\xa9alb")
@@ -108,6 +112,22 @@ def _has_art(audio) -> bool:
     return bool(getattr(audio, "pictures", None))
 
 
+def _is_lossless(audio, path: Path) -> bool:
+    """True when the container/codec stores audio without lossy compression.
+
+    FLAC decodes to a bare ``StreamInfo``; MP4 can hold either AAC (lossy) or
+    ALAC (lossless), distinguished by the codec string. Anything else in
+    ``AUDIO_EXTS`` (MP3, Vorbis, Opus) is lossy.
+    """
+    info = getattr(audio, "info", None)
+    codec = (getattr(info, "codec", "") or "").lower()
+    if codec.startswith("alac"):
+        return True
+    if type(info).__name__ == "StreamInfo":
+        return True
+    return path.suffix.lower() in _LOSSLESS_EXTS
+
+
 def _identifiers(audio) -> tuple[str, str]:
     """Return (isrc, musicbrainz recording id) from any supported container."""
     tags = getattr(audio, "tags", None)
@@ -144,9 +164,9 @@ def read_audio_tags(path: Path) -> dict:
     """Read the common fields from any supported audio file.
 
     Returns a dict with ``title``/``artist``/``album`` (str), ``track_num``
-    (int), ``has_art`` (bool), ``duration_sec``/``bitrate_kbps`` (float) and
-    ``isrc``/``mbid`` (str). Missing fields are empty/zero; an unreadable or
-    unsupported file yields an empty dict.
+    (int), ``has_art``/``lossless`` (bool), ``duration_sec``/``bitrate_kbps``
+    (float) and ``isrc``/``mbid`` (str). Missing fields are empty/zero; an
+    unreadable or unsupported file yields an empty dict.
     """
     try:
         audio = MutagenFile(str(path))
@@ -165,6 +185,7 @@ def read_audio_tags(path: Path) -> dict:
         "album": _tag_value(tags, _ALBUM_KEYS),
         "track_num": _track_number(tags),
         "has_art": _has_art(audio),
+        "lossless": _is_lossless(audio, path),
         "duration_sec": float(getattr(info, "length", 0.0) or 0.0),
         "bitrate_kbps": float(raw_bitrate) / 1000.0 if raw_bitrate else 0.0,
         "isrc": isrc,

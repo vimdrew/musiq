@@ -77,6 +77,7 @@ class ReadAudioTagsTest(unittest.TestCase):
 
         self._assert_common(tags)
         self.assertEqual(tags["isrc"], "US1234567890")
+        self.assertFalse(tags["lossless"])
 
     def test_flac(self):
         p = self._encode("a.flac", ["-c:a", "flac"])
@@ -86,6 +87,7 @@ class ReadAudioTagsTest(unittest.TestCase):
 
         self._assert_common(tags)
         self.assertEqual(tags["isrc"], "US1234567890")
+        self.assertTrue(tags["lossless"])
 
     def test_ogg(self):
         p = self._encode("a.ogg", ["-c:a", "libvorbis", "-b:a", "128k"])
@@ -95,6 +97,7 @@ class ReadAudioTagsTest(unittest.TestCase):
 
         self._assert_common(tags)
         self.assertEqual(tags["isrc"], "US1234567890")
+        self.assertFalse(tags["lossless"])
 
     def test_opus(self):
         p = self._encode("a.opus", ["-c:a", "libopus", "-b:a", "96k"])
@@ -104,6 +107,7 @@ class ReadAudioTagsTest(unittest.TestCase):
 
         self._assert_common(tags)
         self.assertEqual(tags["isrc"], "US1234567890")
+        self.assertFalse(tags["lossless"])
 
     def test_m4a(self):
         p = self._encode("a.m4a", ["-c:a", "aac", "-b:a", "128k"])
@@ -113,6 +117,7 @@ class ReadAudioTagsTest(unittest.TestCase):
 
         self._assert_common(tags)
         self.assertEqual(tags["isrc"], "US1234567890")
+        self.assertFalse(tags["lossless"])
 
     def test_flac_cover_is_detected(self):
         p = self._encode("art.flac", ["-c:a", "flac"])

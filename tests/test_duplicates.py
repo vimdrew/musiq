@@ -26,16 +26,23 @@ class DedupeTest(unittest.TestCase):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b"audio")
 
-    def _record(self, path, *, album="One", duration=200.0, isrc="", mbid=""):
+    def _record(self, path, *, album="One", duration=200.0, isrc="", mbid="",
+                track_num=0, has_art=False, bitrate_kbps=0.0, size_bytes=0,
+                lossless=False, mtime=1.0):
         return TrackFile(
             path=path,
-            mtime=1.0,
+            mtime=mtime,
             title="Intro",
             artist="Artist",
             album=album,
             duration_sec=duration,
             isrc=isrc,
             mbid=mbid,
+            track_num=track_num,
+            has_art=has_art,
+            bitrate_kbps=bitrate_kbps,
+            size_bytes=size_bytes,
+            lossless=lossless,
         )
 
     def _run(self, records, **kwargs):
@@ -47,6 +54,7 @@ class DedupeTest(unittest.TestCase):
         out = io.StringIO()
         with (
             mock.patch.object(duplicates, "_read_track", side_effect=read),
+            mock.patch.object(duplicates, "_official_duration_map", return_value={}),
             mock.patch.object(duplicates, "console", Console(file=out, width=120)),
             mock.patch.object(duplicates, "remove_download_by_path"),
         ):
@@ -106,6 +114,48 @@ class DedupeTest(unittest.TestCase):
 
         self.assertEqual(result, 1)
         self.assertEqual(sum(p.exists() for p in (self.one, self.two)), 1)
+
+    def test_lossless_copy_is_kept_over_lossy(self):
+        """A FLAC outranks a 320k MP3 at matching duration."""
+        records = [
+            self._record(self.one, bitrate_kbps=320, size_bytes=8_000_000),
+            self._record(self.two, bitrate_kbps=797, size_bytes=30_000_000,
+                         lossless=True),
+        ]
+        with mock.patch.object(duplicates.click, "confirm", return_value=True):
+            result, out = self._run(records, auto_yes=True)
+
+        self.assertEqual(result, 1)
+        self.assertTrue(self.two.is_file())   # FLAC kept
+        self.assertFalse(self.one.is_file())  # MP3 deleted
+        self.assertIn("KEEP (lossless)", out)
+
+    def test_tie_is_broken_deterministically(self):
+        """Identical scores fall back to a fixed order, not input order."""
+        for records in (
+            [self._record(self.one), self._record(self.two)],
+            [self._record(self.two), self._record(self.one)],
+        ):
+            self.one.write_bytes(b"audio")
+            self.two.write_bytes(b"audio")
+            with mock.patch.object(duplicates.click, "confirm", return_value=True):
+                result, out = self._run(records, auto_yes=True)
+
+            self.assertEqual(result, 1)
+            self.assertTrue(self.one.is_file())
+            self.assertFalse(self.two.is_file())
+            self.assertIn("KEEP (first by path)", out)
+
+    def test_keep_reason_names_the_deciding_factor(self):
+        """The KEEP row explains which factor won."""
+        records = [
+            self._record(self.one, bitrate_kbps=128, size_bytes=4_000_000),
+            self._record(self.two, bitrate_kbps=320, size_bytes=8_000_000),
+        ]
+        with mock.patch.object(duplicates.click, "confirm", return_value=False):
+            _, out = self._run(records, auto_yes=True)
+
+        self.assertIn("KEEP (higher bitrate)", out)
 
     def test_missing_file_counts_as_skipped(self):
         missing = self.tmp / "gone.mp3"
@@ -208,6 +258,44 @@ class DedupeFormatsTest(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn("No audio files found", self.out.getvalue())
         confirm.assert_not_called()
+
+
+class ScoreFileTest(unittest.TestCase):
+    """Lossless must outrank lossy; ties break deterministically."""
+
+    def _rec(self, name, *, bitrate=0.0, size=0, lossless=False, mtime=1.0):
+        return TrackFile(
+            path=Path(name), mtime=mtime, title="Intro", artist="Artist",
+            album="One", duration_sec=200.0, bitrate_kbps=bitrate,
+            size_bytes=size, lossless=lossless,
+        )
+
+    def test_lossless_outranks_lossy_at_matching_duration(self):
+        mp3 = self._rec("/x/song.mp3", bitrate=320, size=8_000_000)
+        flac = self._rec("/x/song.flac", bitrate=797, size=30_000_000, lossless=True)
+
+        self.assertGreater(
+            duplicates._score_file(flac, 200_000),
+            duplicates._score_file(mp3, 200_000),
+        )
+
+    def test_keep_reason_is_lossless_when_format_decides(self):
+        mp3 = self._rec("/x/song.mp3", bitrate=320, size=8_000_000)
+        flac = self._rec("/x/song.flac", bitrate=797, size=30_000_000, lossless=True)
+        for rec in (mp3, flac):
+            rec.score = duplicates._score_file(rec, 200_000)
+
+        self.assertEqual(duplicates._keep_reason(flac, mp3, {}), "lossless")
+
+    def test_rank_key_is_independent_of_input_order(self):
+        a = self._rec("/x/a.mp3")
+        b = self._rec("/x/b.mp3")
+
+        self.assertLess(duplicates._rank_key(a), duplicates._rank_key(b))
+        self.assertEqual(
+            sorted([b, a], key=duplicates._rank_key),
+            sorted([a, b], key=duplicates._rank_key),
+        )
 
 
 if __name__ == "__main__":
