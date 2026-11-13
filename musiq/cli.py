@@ -119,7 +119,7 @@ def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
 
     console.print(f"[bold]Fetching playlist:[/bold] {url}")
     try:
-        playlist_info = resolve_playlist_tracks(url)
+        playlist_info = resolve_playlist_tracks(url, no_itunes=no_itunes, no_deezer=no_deezer)
     except Exception as exc:
         console.print(f"[red]✖ Could not fetch playlist: {exc}[/red]")
         raise SystemExit(1)

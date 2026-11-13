@@ -475,9 +475,14 @@ def _api_playlist_to_tracks(data: dict) -> list[dict] | None:
 
 # ── Playlist fetch (Authorization Code + PKCE) ────────────────────
 
-def resolve_playlist_tracks(url: str) -> tuple[str, list[dict]] | None:
+def resolve_playlist_tracks(
+    url: str, *, no_itunes: bool = False, no_deezer: bool = False
+) -> tuple[str, list[dict]] | None:
     """Fetch a Spotify playlist's name and all of its tracks using the user
     authorized (PKCE) token, paginating through every page (100/page).
+
+    ``no_itunes``/``no_deezer`` are honoured by the embed fallback, which
+    enriches tracks with iTunes album info as it builds them.
 
     Returns (name, tracks) or None on failure. Requires a one-time browser
     login if SPOTIFY_REFRESH_TOKEN is not yet stored in config.
@@ -492,7 +497,9 @@ def resolve_playlist_tracks(url: str) -> tuple[str, list[dict]] | None:
         vprint(
             f"[yellow]⚠ Playlist API unavailable ({exc}) — using embed fallback[/yellow]"
         )
-        return _resolve_playlist_from_embed(sid)
+        return _resolve_playlist_from_embed(
+            sid, no_itunes=no_itunes, no_deezer=no_deezer
+        )
 
 
 def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:
@@ -554,7 +561,9 @@ def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:
     return name, tracks
 
 
-def _resolve_playlist_from_embed(sid: str) -> tuple[str, list[dict]]:
+def _resolve_playlist_from_embed(
+    sid: str, *, no_itunes: bool = False, no_deezer: bool = False
+) -> tuple[str, list[dict]]:
     """Fetch a playlist's name + full track list from the embed page.
 
     Used when the API is unavailable (e.g. premium gate on the developer
@@ -605,7 +614,10 @@ def _resolve_playlist_from_embed(sid: str) -> tuple[str, list[dict]]:
             raise SpotifyError("no anonymous access token in embed page")
         total, uris = _spclient_track_uris(sid, session["accessToken"])
     except Exception as exc:
-        return _build_preview_only(preview, name, exc, playlist_cover=playlist_cover)
+        return _build_preview_only(
+            preview, name, exc, playlist_cover=playlist_cover,
+            no_itunes=no_itunes, no_deezer=no_deezer,
+        )
 
     track_ids = [uri.split(":")[-1] for uri in uris if uri.startswith("spotify:track:")]
 
@@ -640,6 +652,8 @@ def _resolve_playlist_from_embed(sid: str) -> tuple[str, list[dict]]:
             explicit,
             cover_url=cover,
             year=meta.get("year", ""),
+            no_itunes=no_itunes,
+            no_deezer=no_deezer,
         )
         if track:
             results.append(track)
@@ -654,7 +668,9 @@ def _resolve_playlist_from_embed(sid: str) -> tuple[str, list[dict]]:
 
 
 def _build_preview_only(preview: list, name: str, exc: Exception,
-                        playlist_cover: str = "") -> tuple[str, list[dict]]:
+                        playlist_cover: str = "",
+                        no_itunes: bool = False,
+                        no_deezer: bool = False) -> tuple[str, list[dict]]:
     """Last-resort path: return just the embed page's truncated preview.
 
     Used when the anonymous token or the spclient call fails for any reason
@@ -690,6 +706,8 @@ def _build_preview_only(preview: list, name: str, exc: Exception,
             entry.get("isExplicit", False),
             cover_url=cover,
             year=meta.get("year", ""),
+            no_itunes=no_itunes,
+            no_deezer=no_deezer,
         )
         if track:
             results.append(track)
@@ -708,16 +726,21 @@ def _build_preview_only(preview: list, name: str, exc: Exception,
 def _make_playlist_track(
     track_id: str, title: str, artist: str, duration_ms: int, explicit: bool,
     cover_url: str = "", year: str = "",
+    no_itunes: bool = False, no_deezer: bool = False,
 ) -> dict | None:
     """Build a pipeline track dict from embed-derived metadata, enriched
-    with album info from iTunes (cached as _itunes_cache)."""
+    with album info from iTunes (cached as _itunes_cache).
+
+    ``no_itunes``/``no_deezer`` suppress the corresponding metadata lookup so
+    playlist resolution honours the same flags as the download pipeline.
+    """
     if not track_id or not title:
         return None
     from musiq.itunes import fetch_metadata
 
     artists = [artist] if artist else []
     itunes_meta = {}
-    if title != "Unknown" and artist:
+    if not no_itunes and title != "Unknown" and artist:
         itunes_meta = fetch_metadata(artist, title)
     track = {
         "id": track_id,
