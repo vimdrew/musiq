@@ -1103,15 +1103,18 @@ def _propose_metadata(
     cur_title = tags.get("title") or fallback_song
     cur_artist = tags.get("artist") or fallback_artist
 
-    proposed["title"] = lastfm_meta.get("title") or deezer_meta_arg.get("title") or cur_title
-    proposed["artist"] = (
-        lastfm_meta.get("artist") or deezer_meta_arg.get("artist") or cur_artist
-    )
-    proposed["artists"] = _split_multi_value(proposed["artist"]) or tags.get("artists", [])
-    proposed["artist"] = ", ".join(proposed["artists"])
     mb_confident = bool(mb_meta.get("ok") and mb_meta.get("match"))
     itunes_confident = itunes_meta.get("confidence", 1.0) >= 0.9
     deezer_confident = deezer_meta_arg.get("confidence", 1.0) >= 0.9
+
+    # A weak Deezer hit must not override the existing title/artist (or
+    # Last.fm's autocorrect); only a confident match contributes.
+    dz_title = deezer_meta_arg.get("title") if deezer_confident else ""
+    dz_artist = deezer_meta_arg.get("artist") if deezer_confident else ""
+    proposed["title"] = lastfm_meta.get("title") or dz_title or cur_title
+    proposed["artist"] = lastfm_meta.get("artist") or dz_artist or cur_artist
+    proposed["artists"] = _split_multi_value(proposed["artist"]) or tags.get("artists", [])
+    proposed["artist"] = ", ".join(proposed["artists"])
 
     dz_album = deezer_meta_arg.get("album") or ""
     it_album = itunes_meta.get("album") or ""

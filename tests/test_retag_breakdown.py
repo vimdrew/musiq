@@ -465,5 +465,45 @@ class RetagOverrideTest(unittest.TestCase):
         self.assertEqual(out["album"], original["album"])
 
 
+class DeezerTitleArtistConfidenceTest(unittest.TestCase):
+    """A weak Deezer hit must not override the existing title/artist."""
+
+    def _providers(self, confidence, *, title, artist):
+        mb, itunes, deezer, lastfm = _providers_wyclef()
+        deezer = dict(deezer, confidence=confidence, title=title, artist=artist)
+        return mb, itunes, deezer, lastfm
+
+    def test_weak_deezer_title_artist_is_ignored(self):
+        mb, itunes, deezer, lastfm = self._providers(
+            0.4, title="Wrong Song", artist="Wrong Artist"
+        )
+        proposed = _propose_metadata(
+            dict(TAGS), mb, itunes, deezer, lastfm, "Wyclef Jean", "Young Thug"
+        )
+        self.assertEqual(proposed["title"], "Wyclef Jean")
+        self.assertEqual(proposed["artist"], "Young Thug")
+
+    def test_confident_deezer_title_artist_is_used(self):
+        mb, itunes, deezer, lastfm = self._providers(
+            1.0, title="Correct Song", artist="Correct Artist"
+        )
+        proposed = _propose_metadata(
+            dict(TAGS), mb, itunes, deezer, lastfm, "Wyclef Jean", "Young Thug"
+        )
+        self.assertEqual(proposed["title"], "Correct Song")
+        self.assertEqual(proposed["artist"], "Correct Artist")
+
+    def test_lastfm_beats_a_weak_deezer(self):
+        mb, itunes, deezer, lastfm = self._providers(
+            0.4, title="Wrong Song", artist="Wrong Artist"
+        )
+        lastfm = dict(lastfm, title="Fixed Song", artist="Fixed Artist")
+        proposed = _propose_metadata(
+            dict(TAGS), mb, itunes, deezer, lastfm, "Wyclef Jean", "Young Thug"
+        )
+        self.assertEqual(proposed["title"], "Fixed Song")
+        self.assertEqual(proposed["artist"], "Fixed Artist")
+
+
 if __name__ == "__main__":
     unittest.main()
