@@ -12,3 +12,4 @@ Requires-Dist: beautifulsoup4>=4
 Requires-Dist: rich>=13
 Requires-Dist: click>=8
 Requires-Dist: pillow>=10
+Requires-Dist: mutagen>=1.47
