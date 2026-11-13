@@ -5,9 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mutagen import File as MutagenFile
-from mutagen.id3 import ID3
-
 from musiq.audiofiles import AUDIO_EXTS
 from musiq.config import music_dir
 from musiq.display import console
@@ -77,6 +74,8 @@ def _tag_text(tags, keys: tuple[str, ...]) -> str:
 
 def _read_id3_tags(filepath: Path) -> tuple[str, str]:
     """Read album and title tags from any mutagen-supported audio file."""
+    from mutagen import File as MutagenFile
+
     try:
         audio = MutagenFile(str(filepath))
         if audio is not None and audio.tags is not None:
@@ -87,6 +86,8 @@ def _read_id3_tags(filepath: Path) -> tuple[str, str]:
         pass
 
     # Fallback for MP3s without decodable audio frames (e.g. test fixtures).
+    from mutagen.id3 import ID3
+
     try:
         tags = ID3(str(filepath))
     except Exception:

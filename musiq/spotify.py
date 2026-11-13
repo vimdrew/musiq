@@ -11,7 +11,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlencode, urlparse, parse_qs
 
 import requests
-from bs4 import BeautifulSoup
 
 from musiq.config import set_user_config, user_config
 from musiq.display import console, vprint
@@ -792,6 +791,8 @@ def extract_id_and_type(url: str) -> tuple[str, str]:
 # ── Embed scraper ─────────────────────────────────────────────────
 
 def fetch_next_data(kind: str, spotify_id: str) -> dict:
+    from bs4 import BeautifulSoup
+
     url = f"{EMBED_BASE}/{kind}/{spotify_id}"
     r = requests.get(url, headers=HEADERS, timeout=15)
     r.raise_for_status()
@@ -977,6 +978,8 @@ def resolve_track(url: str) -> dict | None:
 
 
 def _enrich_with_og(result: dict, sid: str) -> None:
+    from bs4 import BeautifulSoup
+
     try:
         main_url = f"https://open.spotify.com/track/{sid}"
         r = requests.get(main_url, headers=HEADERS, timeout=10)

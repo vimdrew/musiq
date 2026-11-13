@@ -6,8 +6,6 @@ import threading
 from contextlib import nullcontext
 from pathlib import Path
 
-import yt_dlp
-
 from musiq.config import music_dir, user_config
 from musiq.display import (
     console,
@@ -397,6 +395,8 @@ def resolve_video(url: str) -> dict | None:
     Returns a tidy dict (video_id, title, uploader, upload_date,
     thumbnail, duration) or None if the video can't be resolved.
     """
+    import yt_dlp
+
     opts = {
         "quiet": True,
         "no_warnings": True,
@@ -734,6 +734,8 @@ def process_track(
 
 
 def _ytm_download(query: str, ydl_opts: dict) -> Path:
+    import yt_dlp
+
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(query, download=True)
         entry = info["entries"][0] if "entries" in info else info

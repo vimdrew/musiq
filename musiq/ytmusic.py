@@ -1,22 +1,22 @@
 import threading
 
-from ytmusicapi import YTMusic
-
 from musiq.display import vprint
 from musiq.utils import artist_match
 
 # The YTMusic client wraps a requests.Session and is built on first use so
 # importing musiq.ytmusic stays cheap. The double-checked lock makes the
 # one-time init safe when parallel download workers race to search.
-_yt: YTMusic | None = None
+_yt = None
 _yt_lock = threading.Lock()
 
 
-def _client() -> YTMusic:
+def _client():
     global _yt
     if _yt is None:
         with _yt_lock:
             if _yt is None:
+                from ytmusicapi import YTMusic
+
                 _yt = YTMusic()
     return _yt
 

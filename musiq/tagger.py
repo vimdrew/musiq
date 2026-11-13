@@ -2,9 +2,7 @@ import io
 import logging
 from pathlib import Path
 
-import eyed3
 import requests
-from eyed3.id3 import frames
 
 from musiq.display import console
 
@@ -48,6 +46,8 @@ def fetch_cover_image(cover_url: str) -> dict | None:
 
 def _set_artist_frames(tag, artists) -> None:
     """Write TPE1 as a multi-value field (one frame, null-separated values)."""
+    from eyed3.id3 import frames
+
     _write_text_frame(tag, frames.ARTIST_FID, artists)
 
 
@@ -102,6 +102,9 @@ def tag_file(
     album_artist: str | None = None,
     composer: str | None = None,
 ) -> None:
+    import eyed3
+    from eyed3.id3 import frames
+
     try:
         audio = eyed3.load(str(filepath))
         if audio is None:
@@ -220,11 +223,16 @@ def _write_text_frame(tag, frame_id, values) -> None:
     tag.frame_set.pop(frame_id, None)
     values = _split_multi_value(values)
     if values:
+        from eyed3.id3 import frames
+
         tag.frame_set[frame_id] = frames.TextFrame(frame_id, "\x00".join(values))
 
 
 def read_id3_tags(filepath: Path) -> dict:
     """Read all ID3 tags from an MP3 file and return them as a dict."""
+    import eyed3
+    from eyed3.id3 import frames
+
     audio = eyed3.load(str(filepath))
     if audio is None or audio.tag is None:
         return {}
@@ -282,6 +290,9 @@ def rewrite_id3_tags(filepath: Path, tags: dict) -> None:
     embed (e.g. yt-dlp metadata) survives, then writes only the
     fields from *tags*.
     """
+    import eyed3
+    from eyed3.id3 import frames
+
     try:
         audio = eyed3.load(str(filepath))
         if audio is None:

@@ -17,7 +17,6 @@ the fuzzy weight to fix a ranking bug — fix the signal table instead.
 import re
 from typing import Callable
 
-import yt_dlp
 from rapidfuzz import fuzz
 
 from musiq.display import vprint
@@ -205,6 +204,8 @@ def search_best_audio(
     Returns a watch URL, or None if the search failed or every result was
     hard-excluded on duration (the caller falls back to ytsearch1:).
     """
+    import yt_dlp
+
     query = f"{title} {artist}"
     query_norm = _normalise(query)
 

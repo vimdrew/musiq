@@ -10,8 +10,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from mutagen import File as MutagenFile
-
 # Formats the pipeline knows how to read/tag, and therefore scans for.
 AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
 
@@ -168,6 +166,8 @@ def read_audio_tags(path: Path) -> dict:
     (float) and ``isrc``/``mbid`` (str). Missing fields are empty/zero; an
     unreadable or unsupported file yields an empty dict.
     """
+    from mutagen import File as MutagenFile
+
     try:
         audio = MutagenFile(str(path))
     except Exception:
