@@ -42,6 +42,8 @@ class TrackFile:
     bitrate_kbps: float = 0.0
     size_bytes: int = 0
     score: float = 0.0
+    isrc: str = ""
+    mbid: str = ""
 
 
 def _norm_key(s: str) -> str:
@@ -65,10 +67,60 @@ def _strip_qualifiers(text: str) -> str:
     return s
 
 
-def _group_key(artist: str, title: str) -> str:
+def _group_key(artist: str, title: str, album: str) -> str:
     a = _norm_key(_strip_qualifiers(artist))
     t = _norm_key(_strip_qualifiers(title))
-    return f"{a}\n{t}"
+    b = _norm_key(album)
+    return f"{a}\n{t}\n{b}"
+
+
+def _same_recording(a: TrackFile, b: TrackFile) -> bool:
+    """Two files are duplicates only if their durations agree (or IDs match)."""
+    if a.isrc and b.isrc and a.isrc == b.isrc:
+        return True
+    if a.mbid and b.mbid and a.mbid == b.mbid:
+        return True
+    if a.duration_sec <= 0 or b.duration_sec <= 0:
+        return False
+    return abs(a.duration_sec - b.duration_sec) <= 2.0
+
+
+def _partition_recordings(members: list[TrackFile]) -> list[list[TrackFile]]:
+    """Split same artist/title/album files into recordings that actually match."""
+    subgroups: list[list[TrackFile]] = []
+    for rec in members:
+        for subgroup in subgroups:
+            if any(_same_recording(rec, other) for other in subgroup):
+                subgroup.append(rec)
+                break
+        else:
+            subgroups.append([rec])
+    return subgroups
+
+
+def _read_identifiers(tag) -> tuple[str, str]:
+    """Return (isrc, musicbrainz recording id) from TXXX/UFID frames, if present."""
+    isrc = ""
+    mbid = ""
+    if tag is None:
+        return isrc, mbid
+    try:
+        for frame in tag.frame_set.get("TXXX", []) or []:
+            description = (getattr(frame, "description", "") or "").lower()
+            values = getattr(frame, "text", None) or []
+            value = str(values[0]) if values else ""
+            if description == "isrc" and value:
+                isrc = value
+            elif "musicbrainz" in description and "recording" in description and value:
+                mbid = value
+        for frame in tag.frame_set.get("UFID", []) or []:
+            owner = (getattr(frame, "owner", "") or "").lower()
+            data = getattr(frame, "data", b"")
+            if "musicbrainz.org" in owner and data:
+                mbid = data.decode("utf-8", "replace")
+    except Exception:
+        pass
+    return isrc, mbid
 
 
 def _score_file(r: TrackFile, official_duration_ms: int | None) -> float:
@@ -103,13 +155,17 @@ def _read_track(path: Path) -> TrackFile | None:
 
     duration_sec = 0.0
     bitrate_kbps = 0.0
+    isrc = ""
+    mbid = ""
     try:
         audio = eyed3.load(str(path))
-        if audio is not None and audio.info is not None:
-            duration_sec = audio.info.time_secs or 0.0
-            raw = getattr(audio.info, "bit_rate", 0)
-            bitrate_kbps = raw[1] if isinstance(raw, tuple) else raw
-            bitrate_kbps = bitrate_kbps or 0.0
+        if audio is not None:
+            if audio.info is not None:
+                duration_sec = audio.info.time_secs or 0.0
+                raw = getattr(audio.info, "bit_rate", 0)
+                bitrate_kbps = raw[1] if isinstance(raw, tuple) else raw
+                bitrate_kbps = bitrate_kbps or 0.0
+            isrc, mbid = _read_identifiers(audio.tag)
     except Exception:
         pass
 
@@ -124,6 +180,8 @@ def _read_track(path: Path) -> TrackFile | None:
         duration_sec=float(duration_sec),
         bitrate_kbps=float(bitrate_kbps),
         size_bytes=int(st.st_size),
+        isrc=isrc,
+        mbid=mbid,
     )
 
 
@@ -226,20 +284,25 @@ def _parse_delete_choice(raw: str, group_size: int) -> set[int] | None:
     return {i for i in selected if 1 <= i <= group_size}
 
 
-def _delete_paths(paths: list[Path]) -> list[Path]:
+def _delete_paths(paths: list[Path]) -> tuple[list[Path], list[Path]]:
     deleted: list[Path] = []
+    skipped: list[Path] = []
     for p in paths:
+        if not p.exists():
+            skipped.append(p)
+            continue
         try:
-            p.unlink(missing_ok=True)
+            p.unlink()
         except OSError as exc:
             console.print(f"[red]✖ Could not delete: {p} ({exc})[/red]")
+            skipped.append(p)
             continue
         try:
             remove_download_by_path(str(p))
         except Exception:
             pass
         deleted.append(p)
-    return deleted
+    return deleted, skipped
 
 
 def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
@@ -260,7 +323,7 @@ def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
 
     raw: dict[str, list[TrackFile]] = {}
     for rec in records:
-        raw.setdefault(_group_key(rec.artist, rec.title), []).append(rec)
+        raw.setdefault(_group_key(rec.artist, rec.title, rec.album), []).append(rec)
 
     dup_paths = {
         str(r.path)
@@ -274,10 +337,13 @@ def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
     for members in raw.values():
         if len(members) < 2:
             continue
-        for r in members:
-            r.score = _score_file(r, durations.get(str(r.path)))
-        members.sort(key=lambda r: (-r.score, r.mtime))
-        groups.append(list(members))
+        for subgroup in _partition_recordings(members):
+            if len(subgroup) < 2:
+                continue
+            for r in subgroup:
+                r.score = _score_file(r, durations.get(str(r.path)))
+            subgroup.sort(key=lambda r: (-r.score, r.mtime))
+            groups.append(list(subgroup))
     groups.sort(key=lambda g: (g[0].artist, g[0].title))
 
     if not groups:
@@ -285,11 +351,13 @@ def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
         return 0
 
     total_deleted = 0
+    total_skipped = 0
     for group in groups:
         _print_group(group, music_dir)
         to_delete: list[Path] = []
         if auto_yes:
-            to_delete = [r.path for r in group[1:]]
+            if click.confirm(f"Delete {len(group) - 1} files?", default=False):
+                to_delete = [r.path for r in group[1:]]
         else:
             answer = click.prompt(
                 "Delete which file(s)? (numbers like 2,3 | y = all except #1 | n = skip)",
@@ -303,15 +371,21 @@ def dedupe(music_dir: Path, auto_yes: bool = False) -> int:
                     console.print(f"  [yellow]✖ Marked for delete:[/yellow] #{i} {group[i - 1].path}")
                 to_delete = [group[i - 1].path for i in sorted(indexes)]
         if to_delete:
-            deleted = _delete_paths(to_delete)
+            deleted, skipped = _delete_paths(to_delete)
             for p in deleted:
                 console.print(f"[green]✓ Deleted:[/green] {p}")
+            for p in skipped:
+                console.print(f"[yellow]⚠ Already gone:[/yellow] {p}")
             total_deleted += len(deleted)
+            total_skipped += len(skipped)
         else:
             console.print("[dim]Skipped[/dim]")
 
-    console.print(
+    summary = (
         f"\n[bold]Duplicates scan complete.[/bold] {len(groups)} group(s), "
         f"[green]{total_deleted} file(s) deleted[/green]"
     )
+    if total_skipped:
+        summary += f", [yellow]{total_skipped} already gone[/yellow]"
+    console.print(summary)
     return total_deleted
