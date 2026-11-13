@@ -166,22 +166,34 @@ def search3(base_url: str, user: str, password: str, query: str) -> list[dict]:
 
 # ── Unplayed songs ────────────────────────────────────────────────
 
-def get_unplayed_songs(base_url: str, user: str, password: str, page_size: int = 500) -> list[dict]:
+def get_unplayed_songs(base_url: str, user: str, password: str, page_size: int = 500,
+                       max_pages: int = 200) -> list[dict]:
     """Return present Navidrome songs that have never been played.
 
     Pages Subsonic search3 with an empty query (which returns the whole
     present library and already excludes missing files) and keeps rows
     whose playCount is 0 or absent. Results are sorted by artist, album
     then title, case-insensitively.
+
+    Stops early if a server ignores ``songOffset`` and repeats a page, and
+    caps the total number of pages so a misbehaving server can't loop
+    forever.
     """
     songs: list[dict] = []
     offset = 0
     seen_ids: set[str] = set()
+    pages = 0
     while True:
+        if pages >= max_pages:
+            console.print(
+                f"[yellow]⚠ Stopped after {max_pages} pages of unplayed songs[/yellow]"
+            )
+            break
         status = _api_call(
             base_url, user, password, "search3",
             query="", songCount=page_size, songOffset=offset,
         )
+        pages += 1
         page = (status.get("searchResult3") or {}).get("song", [])
         if not isinstance(page, list) or not page:
             break

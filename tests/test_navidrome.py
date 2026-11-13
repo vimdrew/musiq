@@ -86,6 +86,27 @@ class GetUnplayedSongsTest(unittest.TestCase):
         self.assertEqual([s["id"] for s in result], ["1", "2"])
         self.assertEqual(len(calls), 2)
 
+    def test_max_page_cap_stops_a_never_ending_stream(self):
+        """A server that keeps returning fresh full pages is capped."""
+        calls = []
+
+        def fake_api_call(base_url, user, password, endpoint, **extra):
+            calls.append(extra)
+            start = len(calls) * 2
+            page = [
+                _song(str(start + i), f"t{start + i}", "A", play_count=0)
+                for i in range(2)
+            ]
+            return {"searchResult3": {"song": page}}
+
+        with mock.patch.object(navidrome, "_api_call", side_effect=fake_api_call):
+            result = navidrome.get_unplayed_songs(
+                "http://nd", "u", "p", page_size=2, max_pages=3
+            )
+
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(result), 6)
+
 
 class PlaylistWriteTest(unittest.TestCase):
     """Playlist writes POST a form body so large songId lists fit."""
