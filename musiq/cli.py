@@ -23,8 +23,8 @@ from musiq.display import (
 )
 from musiq.deezer import fetch_track_metadata as deezer_meta
 from musiq.downloader import (
-    handle_url, handle_search_selection, process_track, _ytm_download,
-    _build_ydl_opts,
+    handle_url, handle_search_selection, download_tracks,
+    _ytm_download, _build_ydl_opts,
 )
 from musiq.duplicates import dedupe
 from musiq.history import get_all_downloads, clear_downloads, get_stats, get_file_path
@@ -36,7 +36,9 @@ from musiq.tagger import (
     _sanitize_tag_text, _split_multi_value,
 )
 from musiq import navidrome
-from musiq.spotify import resolve_playlist_tracks
+from musiq.spotify import (
+    SpotifyError, extract_id_and_type, resolve_playlist_tracks,
+)
 from musiq.utils import strip_track_prefix
 
 
@@ -78,8 +80,47 @@ verbose_option = click.option(
 @click.option("--workers", default=3, type=click.IntRange(1, 5), help="Parallel downloads for playlists (1-5)")
 @verbose_option
 def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool, workers: int, verbose: bool):
-    """Download a track, album, or playlist from a Spotify URL."""
-    results = handle_url(url, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force, workers=workers, verbose=verbose)
+    """Download a track, album, or playlist from a Spotify URL.
+
+    A playlist URL downloads every track (in parallel — see ``--workers``)
+    and then creates or updates a matching Navidrome playlist.
+    """
+    set_verbose(verbose)
+
+    try:
+        kind, _sid = extract_id_and_type(url)
+    except SpotifyError:
+        kind = ""
+
+    playlist_name = ""
+    playlist_tracks: list[dict] = []
+    if kind == "playlist":
+        console.print(f"[bold]Fetching playlist:[/bold] {url}")
+        try:
+            playlist_info = resolve_playlist_tracks(
+                url, no_itunes=no_itunes, no_deezer=no_deezer
+            )
+        except Exception as exc:
+            console.print(f"[red]✖ Could not fetch playlist: {exc}[/red]")
+            raise SystemExit(1)
+
+        if playlist_info is None:
+            console.print("[red]✖ Could not fetch playlist or it is empty[/red]")
+            raise SystemExit(1)
+
+        playlist_name, playlist_tracks = playlist_info
+        console.print(f"[dim]'{playlist_name}' — {len(playlist_tracks)} track(s)[/dim]")
+        results = download_tracks(
+            playlist_tracks,
+            no_itunes=no_itunes,
+            no_deezer=no_deezer,
+            dry_run=dry_run,
+            force=force,
+            workers=workers,
+            verbose=verbose,
+        )
+    else:
+        results = handle_url(url, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force, workers=workers, verbose=verbose)
 
     if not results:
         return
@@ -99,57 +140,16 @@ def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
     if d + s + f > 0:
         console.print(summary_table(results))
 
+    if kind == "playlist":
+        _sync_navidrome_playlist(playlist_name, playlist_tracks, results)
 
-@cli.command("playlist")
-@click.argument("url")
-@click.option("--no-itunes", is_flag=True, help="Skip iTunes metadata lookup")
-@click.option("--no-deezer", is_flag=True, help="Skip Deezer metadata lookup")
-@click.option("--dry-run", is_flag=True, help="Show what would download without fetching")
-@click.option("--force", is_flag=True, help="Re-download even if already in history")
-@verbose_option
-def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool, verbose: bool):
-    """Download every track in a Spotify playlist and create a matching Navidrome playlist."""
-    from musiq.spotify import extract_id_and_type
 
-    set_verbose(verbose)
-    kind, sid = extract_id_and_type(url)
-    if kind != "playlist":
-        console.print(f"[red]✖ Expected a playlist URL, got {kind}[/red]")
-        raise SystemExit(1)
+def _sync_navidrome_playlist(playlist_name: str, tracks: list[dict], results: list[dict]) -> None:
+    """Create or update a Navidrome playlist for a downloaded Spotify playlist.
 
-    console.print(f"[bold]Fetching playlist:[/bold] {url}")
-    try:
-        playlist_info = resolve_playlist_tracks(url, no_itunes=no_itunes, no_deezer=no_deezer)
-    except Exception as exc:
-        console.print(f"[red]✖ Could not fetch playlist: {exc}[/red]")
-        raise SystemExit(1)
-
-    if playlist_info is None:
-        console.print("[red]✖ Could not fetch playlist or it is empty[/red]")
-        raise SystemExit(1)
-
-    playlist_name, tracks = playlist_info
-    console.print(f"[dim]'{playlist_name}' — {len(tracks)} track(s)[/dim]")
-
-    if dry_run:
-        console.print(f"\n[bold]Would download {len(tracks)} track(s):[/bold]")
-        for t in tracks:
-            a = ", ".join(t.get("artists", [])) or t.get("artist", "?")
-            console.print(f"  [cyan]{t.get('title', '?')}[/cyan] — {a}")
-        return
-
-    results: list[dict] = []
-    for i, track in enumerate(tracks, 1):
-        console.print(f"\n[bold]({i}/{len(tracks)})[/bold]", end=" ")
-        r = process_track(track, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
-        results.append(r)
-
-    d = sum(1 for r in results if r.get("status") == "downloaded")
-    s = sum(1 for r in results if r.get("status") == "skipped")
-    f = sum(1 for r in results if r.get("status") == "failed")
-
-    # Tracks that are present in the library (downloaded now or already present)
-    # are eligible for the Navidrome playlist. Failed tracks are excluded.
+    Only tracks present in the library (downloaded now or already there) are
+    eligible; failed downloads are excluded and reported at the end.
+    """
     eligible = [
         (track, r)
         for track, r in zip(tracks, results)
@@ -161,14 +161,6 @@ def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
         if r.get("status") == "failed"
     ]
 
-    if d + s + f > 0:
-        console.print(
-            f"\n[bold]Downloads:[/bold] [green]{d} downloaded[/green], "
-            f"[yellow]{s} skipped[/yellow], [red]{f} failed[/red]"
-        )
-        console.print(summary_table(results))
-
-    # ── Navidrome playlist ────────────────────────────────────────
     nd = navidrome.ensure_navidrome_config()
     if nd is None:
         console.print("[yellow]Skipping Navidrome playlist — no config[/yellow]")

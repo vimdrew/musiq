@@ -477,11 +477,15 @@ def _api_playlist_to_tracks(data: dict) -> list[dict] | None:
 def resolve_playlist_tracks(
     url: str, *, no_itunes: bool = False, no_deezer: bool = False
 ) -> tuple[str, list[dict]] | None:
-    """Fetch a Spotify playlist's name and all of its tracks using the user
-    authorized (PKCE) token, paginating through every page (100/page).
+    """Fetch a Spotify playlist's name and all of its tracks.
 
-    ``no_itunes``/``no_deezer`` are honoured by the embed fallback, which
-    enriches tracks with iTunes album info as it builds them.
+    With a stored refresh token it paginates through every page (100/page)
+    via the user-authorized API; otherwise it resolves the public embed,
+    which also enriches tracks with iTunes album info as it builds them.
+    A refresh token is only used when one is already stored — resolving a
+    playlist must never block on an interactive browser login.
+
+    ``no_itunes``/``no_deezer`` are honoured by the embed fallback.
 
     Returns (name, tracks) or None on failure. Requires a one-time browser
     login if SPOTIFY_REFRESH_TOKEN is not yet stored in config.
@@ -490,15 +494,16 @@ def resolve_playlist_tracks(
     if kind != "playlist":
         raise SpotifyError(f"Expected a playlist URL, got {kind}")
 
-    try:
-        return _resolve_playlist_from_api(sid)
-    except Exception as exc:
-        vprint(
-            f"[yellow]⚠ Playlist API unavailable ({exc}) — using embed fallback[/yellow]"
-        )
-        return _resolve_playlist_from_embed(
-            sid, no_itunes=no_itunes, no_deezer=no_deezer
-        )
+    if _playlist_auth.refresh_token:
+        try:
+            return _resolve_playlist_from_api(sid)
+        except Exception as exc:
+            vprint(
+                f"[yellow]⚠ Playlist API unavailable ({exc}) — using embed fallback[/yellow]"
+            )
+    return _resolve_playlist_from_embed(
+        sid, no_itunes=no_itunes, no_deezer=no_deezer
+    )
 
 
 def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:

@@ -806,6 +806,45 @@ def _ytm_download(query: str, ydl_opts: dict) -> Path:
         return path.with_suffix(".mp3")
 
 
+def download_tracks(
+    tracks: list[dict],
+    *,
+    no_itunes: bool = False,
+    no_deezer: bool = False,
+    dry_run: bool = False,
+    force: bool = False,
+    workers: int = 3,
+    verbose: bool = False,
+) -> list[dict]:
+    """Download an already-resolved track list.
+
+    Shared by ``handle_url`` (track/album URLs) and the CLI playlist path.
+    Handles the dry-run listing and album-batch enrichment, then uses the
+    parallel pool for 3+ tracks when ``workers`` > 1, else a simple loop.
+    """
+    if not tracks:
+        console.print("[red]✖ No tracks found from URL[/red]")
+        return []
+
+    if dry_run:
+        console.print(f"\n[bold]Would download {len(tracks)} track(s):[/bold]")
+        for t in tracks:
+            a = _join_artists(t)
+            console.print(f"  [cyan]{t.get('title', '?')}[/cyan] — {a}")
+        return [{"status": "dry-run", "title": t.get("title", "?"), "artist": _join_artists(t), "duration": 0} for t in tracks]
+
+    if len(tracks) > 1 and tracks[0].get("_source_type") == "album":
+        _enrich_album_batch(tracks, no_itunes=no_itunes, no_deezer=no_deezer)
+
+    if len(tracks) >= 3 and workers > 1:
+        return _parallel_process(tracks, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, workers=workers, verbose=verbose)
+    results = []
+    for t in tracks:
+        r = process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
+        results.append(r)
+    return results
+
+
 def handle_url(
     url: str,
     *,
@@ -825,28 +864,15 @@ def handle_url(
         return _fallback_url(url, dry_run=dry_run, no_itunes=no_itunes, no_deezer=no_deezer, force=force, verbose=verbose)
 
     tracks = resolved if isinstance(resolved, list) else [resolved]
-    if not tracks:
-        console.print("[red]✖ No tracks found from URL[/red]")
-        return []
-
-    if dry_run:
-        console.print(f"\n[bold]Would download {len(tracks)} track(s):[/bold]")
-        for t in tracks:
-            a = _join_artists(t)
-            console.print(f"  [cyan]{t.get('title', '?')}[/cyan] — {a}")
-        return [{"status": "dry-run", "title": t.get("title", "?"), "artist": _join_artists(t), "duration": 0} for t in tracks]
-
-    if len(tracks) > 1 and tracks[0].get("_source_type") == "album":
-        _enrich_album_batch(tracks, no_itunes=no_itunes, no_deezer=no_deezer)
-
-    if len(tracks) >= 3 and workers > 1:
-        return _parallel_process(tracks, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, workers=workers, verbose=verbose)
-    else:
-        results = []
-        for t in tracks:
-            r = process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
-            results.append(r)
-        return results
+    return download_tracks(
+        tracks,
+        no_itunes=no_itunes,
+        no_deezer=no_deezer,
+        dry_run=dry_run,
+        force=force,
+        workers=workers,
+        verbose=verbose,
+    )
 
 
 def _parallel_process(tracks: list[dict], **kwargs) -> list[dict]:

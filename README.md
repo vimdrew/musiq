@@ -93,7 +93,8 @@ musiq import "https://www.youtube.com/watch?v=apEMrIDUPz0"
 # Download an entire album
 musiq download "https://open.spotify.com/album/4m2880jivSbbyEGAKMJIT5"
 
-# Download a playlist
+# Download a playlist (in parallel — see --workers) and create/update a
+# matching Navidrome playlist from the tracks found in your library
 musiq download "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"
 
 # Skip iTunes metadata lookup

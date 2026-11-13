@@ -306,7 +306,6 @@ class DownloadCommandSummaryTest(unittest.TestCase):
 
     def test_verbose_flag_is_registered(self):
         self.assertIn("verbose", {p.name for p in cli.download.params})
-        self.assertIn("verbose", {p.name for p in cli.playlist.params})
 
 
 if __name__ == "__main__":

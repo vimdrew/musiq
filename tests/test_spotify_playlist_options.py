@@ -1,6 +1,7 @@
 """Playlist resolution honours ``--no-itunes``/``--no-deezer``.
 
-``musiq playlist`` resolves the track list via ``resolve_playlist_tracks``,
+``musiq download <playlist>`` resolves the track list via
+``resolve_playlist_tracks``,
 whose embed fallback enriches every track with iTunes album info. The
 ``--no-itunes`` flag must suppress those lookups so the playlist path makes
 the same metadata requests as the rest of the download pipeline.
