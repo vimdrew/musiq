@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mutagen.id3 import ID3, ID3NoHeaderError
+from mutagen import File as MutagenFile
+from mutagen.id3 import ID3
 
 from musiq.config import music_dir
 from musiq.display import console
@@ -25,15 +26,41 @@ class FolderIssue:
     category: str = ""  # "rename" | "merge" | "collision" | "mixed"
 
 
+def _tag_text(tags, keys: tuple[str, ...]) -> str:
+    for key in keys:
+        try:
+            value = tags.get(key)
+        except Exception:
+            continue
+        if not value:
+            continue
+        if hasattr(value, "text"):
+            value = value.text
+        if isinstance(value, (list, tuple)):
+            value = value[0] if value else ""
+        text = str(value).strip()
+        if text:
+            return text
+    return ""
+
+
 def _read_id3_tags(filepath: Path) -> tuple[str, str]:
-    """Read album and title tags from an audio file (ID3 only)."""
+    """Read album and title tags from any mutagen-supported audio file."""
+    try:
+        audio = MutagenFile(str(filepath))
+        if audio is not None and audio.tags is not None:
+            album = _tag_text(audio.tags, ("album", "TALB", "©alb", "ALBUM"))
+            title = _tag_text(audio.tags, ("title", "TIT2", "©nam", "TITLE"))
+            return album, title
+    except Exception:
+        pass
+
+    # Fallback for MP3s without decodable audio frames (e.g. test fixtures).
     try:
         tags = ID3(str(filepath))
-    except (ID3NoHeaderError, Exception):
+    except Exception:
         return "", ""
-    album = str(tags.get("TALB", "")).strip()
-    title = str(tags.get("TIT2", "")).strip()
-    return album, title
+    return _tag_text(tags, ("TALB",)), _tag_text(tags, ("TIT2",))
 
 
 def scan_library(music_dir: Path) -> list[FolderIssue]:

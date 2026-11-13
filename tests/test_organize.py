@@ -2,6 +2,7 @@
 
 import io
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,6 +162,35 @@ class ScanLibraryTest(unittest.TestCase):
         issues = scan_library(self.music)
         self.assertEqual(len(issues), 1)
         self.assertEqual(issues[0].category, "merge")
+
+    def test_scan_detects_mismatched_flac_folder(self):
+        """FLAC tags are read through mutagen.File(), not ID3."""
+        if shutil.which("ffmpeg") is None:
+            self.skipTest("ffmpeg not available")
+        artist_dir = self.music / "Artist" / "WrongName"
+        artist_dir.mkdir(parents=True)
+        flac = artist_dir / "Artist - Song.flac"
+        subprocess.run(
+            [
+                "ffmpeg", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                "-t", "0.2", "-c:a", "flac", str(flac),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        from mutagen.flac import FLAC
+
+        audio = FLAC(str(flac))
+        audio["album"] = "CorrectName"
+        audio["title"] = "Song"
+        audio.save()
+
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].category, "rename")
+        self.assertEqual(issues[0].tag_album, "CorrectName")
 
     def test_scan_skips_nested_layouts(self):
         """Files nested deeper than artist/album/file are skipped."""
