@@ -29,6 +29,7 @@ from musiq.tagger import (
 )
 from musiq import navidrome
 from musiq.spotify import resolve_playlist_tracks
+from musiq.utils import strip_track_prefix
 
 
 def _prompt(*args, **kwargs):
@@ -472,7 +473,7 @@ def _track_parts(music_dir: Path, path: Path) -> tuple[str, str, str]:
     rel = path.relative_to(music_dir).parts
     artist = rel[0] if len(rel) > 1 else ""
     album = rel[1] if len(rel) > 2 else ""
-    return artist, album, path.stem
+    return artist, album, strip_track_prefix(path.stem)
 
 
 def _find_tracks(music_dir: Path, query: str) -> list[Path]:
@@ -480,7 +481,8 @@ def _find_tracks(music_dir: Path, query: str) -> list[Path]:
     files = sorted(p for p in music_dir.rglob("*.mp3") if p.is_file())
 
     def rel_str(p: Path) -> str:
-        return str(p.relative_to(music_dir).with_suffix(""))
+        rel = p.relative_to(music_dir)
+        return str(rel.with_name(strip_track_prefix(rel.stem)))
 
     needle = _normalize(query)
     hits = [p for p in files if needle in _normalize(rel_str(p))]
@@ -593,7 +595,7 @@ def fix(query: tuple[str, ...]):
         console.print(f"[red]✖ No ID3 tags found in {filepath}[/red]")
         raise SystemExit(1)
 
-    title = tags.get("title") or filepath.stem
+    title = tags.get("title") or strip_track_prefix(filepath.stem)
     artist = tags.get("artist") or "Unknown Artist"
     console.print(f"  [dim]{title} — {artist}[/dim]")
 

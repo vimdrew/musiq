@@ -10,6 +10,7 @@ from mutagen.id3 import ID3, ID3NoHeaderError
 from musiq.config import music_dir
 from musiq.display import console
 from musiq.downloader import sanitize
+from musiq.utils import strip_track_prefix
 
 AUDIO_EXTS = {".mp3", ".m4a", ".flac", ".ogg", ".opus"}
 
@@ -119,8 +120,12 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
             target_dir = artist_dir / target
             if target_dir.exists() and target_dir.is_dir() and target != album_folder:
                 # A same-named file already inside the target → real conflict.
-                existing_names = {f.name for f in target_dir.iterdir() if f.is_file()}
-                if any(f.name in existing_names for f in files):
+                existing_names = {
+                    strip_track_prefix(f.name).casefold()
+                    for f in target_dir.iterdir()
+                    if f.is_file()
+                }
+                if any(strip_track_prefix(f.name).casefold() in existing_names for f in files):
                     category = "collision"
                 else:
                     # Folder exists but the file doesn't — safe to move into it.
@@ -166,9 +171,19 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
         # Target folder exists — move in every file unless a same-named file
         # is already there (the true conflict).  Colliding files are skipped
         # and reported, the others still move.
-        existing_names = {f.name for f in target.iterdir() if f.is_file()}
-        to_move = [f for f in issue.files if f.name not in existing_names]
-        blocking = [f for f in issue.files if f.name in existing_names]
+        existing_names = {
+            strip_track_prefix(f.name).casefold()
+            for f in target.iterdir()
+            if f.is_file()
+        }
+        to_move = [
+            f for f in issue.files
+            if strip_track_prefix(f.name).casefold() not in existing_names
+        ]
+        blocking = [
+            f for f in issue.files
+            if strip_track_prefix(f.name).casefold() in existing_names
+        ]
 
         for f in blocking:
             console.print(

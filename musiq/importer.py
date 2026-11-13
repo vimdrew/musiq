@@ -11,6 +11,7 @@ from musiq.config import music_dir
 from musiq.display import console
 from musiq.downloader import (
     _build_ydl_opts,
+    _unique_path,
     _ytm_download,
     primary_artist,
     resolve_video,
@@ -234,25 +235,26 @@ def import_youtube(url: str) -> dict:
     # name changes the file path but the video is still the same import.
     existing = get_download(video_id)
     file_exists = final_path.is_file()
+    same_track = bool(existing) and existing.get("file_path") == str(final_path)
 
-    if existing and file_exists:
-        console.print(
-            f"[yellow]⚠ Already imported:[/yellow] {existing['title']} — {existing['artist']}\n"
-            f"  [dim]File also exists at: {final_path}[/dim]"
-        )
-        if not click.confirm("Re-import and overwrite?", default=False):
-            console.print("[yellow]Skipped — already in history[/yellow]")
-            return {"status": "skipped", "title": title, "artist": artist, "message": "Already in history"}
-    elif existing:
-        console.print(f"[yellow]⚠ Already imported:[/yellow] {existing['title']} — {existing['artist']}")
-        if not click.confirm("Re-import?", default=False):
-            console.print("[yellow]Skipped — already in history[/yellow]")
-            return {"status": "skipped", "title": title, "artist": artist, "message": "Already in history"}
-    elif file_exists:
-        console.print(f"[yellow]⚠ File exists at destination:[/yellow] {final_path}")
-        if not click.confirm("Different track? Overwrite?", default=False):
-            console.print("[yellow]Skipped — file exists[/yellow]")
-            return {"status": "skipped", "title": title, "artist": artist, "message": "File exists"}
+    # A different track already owns this filename — never overwrite it.
+    if file_exists and not same_track:
+        final_path = _unique_path(final_path)
+
+    if existing:
+        if same_track and file_exists:
+            console.print(
+                f"[yellow]⚠ Already imported:[/yellow] {existing['title']} — {existing['artist']}\n"
+                f"  [dim]File also exists at: {final_path}[/dim]"
+            )
+            if not click.confirm("Re-import and overwrite?", default=False):
+                console.print("[yellow]Skipped — already in history[/yellow]")
+                return {"status": "skipped", "title": title, "artist": artist, "message": "Already in history"}
+        else:
+            console.print(f"[yellow]⚠ Already imported:[/yellow] {existing['title']} — {existing['artist']}")
+            if not click.confirm("Re-import?", default=False):
+                console.print("[yellow]Skipped — already in history[/yellow]")
+                return {"status": "skipped", "title": title, "artist": artist, "message": "Already in history"}
 
     # ── Download + convert (first actual network work) ───────────
     console.print(f"[bold]Downloading:[/bold] {title} — {artist}")

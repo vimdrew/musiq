@@ -143,6 +143,16 @@ class ScanLibraryTest(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertEqual(issues[0].category, "collision")
 
+    def test_scan_collision_ignores_track_prefix(self):
+        """Old '01 - ' and new '<Artist> - ' names are the same song."""
+        self._make_album("Gunna", "kills - Single",
+                         album_tag="Gift", files=["Gunna - kills.mp3"],
+                         title="kills")
+        self._make_album("Gunna", "Gift", files=["01 - Gunna - kills.mp3"])
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].category, "collision")
+
     def test_scan_merge_distinct_filenames(self):
         """Target exists with different file name → merge."""
         self._make_album("Gunna", "kills - Single",
@@ -273,6 +283,33 @@ class RenameFolderTest(unittest.TestCase):
             self.assertTrue((music / "Test" / "Source").is_dir())
             self.assertEqual(
                 (music / "Test" / "Target" / "01 - same.mp3").read_bytes(), b"data2"
+            )
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_collision_ignores_track_prefix(self):
+        """A prefixed name in the target blocks the matching unprefixed file."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            (music / "Test" / "Source").mkdir(parents=True)
+            (music / "Test" / "Target").mkdir(parents=True)
+            src_file = music / "Test" / "Source" / "Artist - Song.mp3"
+            src_file.write_bytes(b"data")
+            (music / "Test" / "Target" / "01 - Artist - Song.mp3").write_bytes(b"data2")
+
+            issue = FolderIssue(
+                artist_folder="Test", album_folder="Source",
+                tag_album="Target", target_folder="Target",
+                files=[src_file], category="collision",
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+            self.assertEqual(result, "collision")
+            self.assertTrue(src_file.is_file())
+            self.assertEqual(
+                (music / "Test" / "Target" / "01 - Artist - Song.mp3").read_bytes(),
+                b"data2",
             )
         finally:
             shutil.rmtree(tmpdir)

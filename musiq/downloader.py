@@ -10,7 +10,7 @@ import yt_dlp
 from musiq.config import music_dir
 from musiq.display import console
 from musiq.deezer import fetch_track_metadata as deezer_search
-from musiq.history import track_exists, add_download, insert_perf
+from musiq.history import track_exists, get_file_path, add_download, insert_perf
 from musiq.itunes import fetch_metadata as itunes_search
 from musiq.perf import Timer, PerfRecord
 from musiq.spotify import resolve_entity
@@ -110,6 +110,18 @@ def sanitize(name: str) -> str:
     derivation from scraped text.
     """
     return _INVALID_CHARS.sub("_", name.strip())
+
+
+def _unique_path(base: Path) -> Path:
+    """Return ``base``, or ``base`` with ``" (2)"``, ``" (3)"``, ... when taken."""
+    if not base.exists():
+        return base
+    n = 2
+    while True:
+        candidate = base.with_name(f"{base.stem} ({n}){base.suffix}")
+        if not candidate.exists():
+            return candidate
+        n += 1
 
 
 def primary_artist(artist: str) -> str:
@@ -529,15 +541,20 @@ def process_track(
         out_stem = f"{sanitize(artist)} - {sanitize(title)}"
         final_path = album_dir / f"{out_stem}.mp3"
 
-        if final_path.exists() and not force:
-            console.print(f"[yellow]⚠ File exists at destination, skipping: {title}[/yellow]")
-            downloaded.unlink()
-            shutil.rmtree(temp_dir, ignore_errors=True)
-            total_timer.stop()
-            perf.t_total_ms = total_timer.elapsed_ms
-            perf.status = "skipped"
-            insert_perf(perf)
-            return {"status": "skipped", "title": title, "artist": artist, "duration": duration_sec}
+        if final_path.exists():
+            same_track = bool(track_id) and get_file_path(track_id) == str(final_path)
+            if same_track and not force:
+                console.print(f"[yellow]⚠ File exists at destination, skipping: {title}[/yellow]")
+                downloaded.unlink()
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                total_timer.stop()
+                perf.t_total_ms = total_timer.elapsed_ms
+                perf.status = "skipped"
+                insert_perf(perf)
+                return {"status": "skipped", "title": title, "artist": artist, "duration": duration_sec}
+            # A different track already owns this filename — never overwrite it.
+            if not same_track:
+                final_path = _unique_path(final_path)
 
         shutil.copy2(str(downloaded), str(final_path))
         downloaded.unlink()
