@@ -13,7 +13,13 @@ from rich.markup import escape
 from rich.table import Table
 
 from musiq.config import music_dir
-from musiq.display import console, err_console, summary_table, stats_table
+from musiq.display import (
+    console,
+    err_console,
+    set_verbose,
+    summary_table,
+    stats_table,
+)
 from musiq.deezer import fetch_track_metadata as deezer_meta
 from musiq.downloader import (
     handle_url, handle_search_selection, process_track, _ytm_download,
@@ -54,6 +60,14 @@ def cli():
     pass
 
 
+# Shared so any command that runs the download pipeline can expose it later.
+verbose_option = click.option(
+    "--verbose",
+    is_flag=True,
+    help="Show detailed diagnostics (scraper/API choice, lookups, retries)",
+)
+
+
 @cli.command()
 @click.argument("url")
 @click.option("--no-itunes", is_flag=True, help="Skip iTunes metadata lookup")
@@ -61,9 +75,10 @@ def cli():
 @click.option("--dry-run", is_flag=True, help="Show what would download without fetching")
 @click.option("--force", is_flag=True, help="Re-download even if already in history")
 @click.option("--workers", default=3, type=click.IntRange(1, 5), help="Parallel downloads for playlists (1-5)")
-def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool, workers: int):
+@verbose_option
+def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool, workers: int, verbose: bool):
     """Download a track, album, or playlist from a Spotify URL."""
-    results = handle_url(url, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force, workers=workers)
+    results = handle_url(url, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force, workers=workers, verbose=verbose)
 
     if not results:
         return
@@ -75,6 +90,9 @@ def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
 
     if dry_run:
         console.print(f"\n[bold]Dry-run complete:[/bold] {len(results)} track(s)")
+        return
+
+    if len(results) <= 1:
         return
 
     console.print(
@@ -91,10 +109,12 @@ def download(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
 @click.option("--no-deezer", is_flag=True, help="Skip Deezer metadata lookup")
 @click.option("--dry-run", is_flag=True, help="Show what would download without fetching")
 @click.option("--force", is_flag=True, help="Re-download even if already in history")
-def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool):
+@verbose_option
+def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: bool, verbose: bool):
     """Download every track in a Spotify playlist and create a matching Navidrome playlist."""
     from musiq.spotify import extract_id_and_type
 
+    set_verbose(verbose)
     kind, sid = extract_id_and_type(url)
     if kind != "playlist":
         console.print(f"[red]✖ Expected a playlist URL, got {kind}[/red]")
@@ -124,7 +144,7 @@ def playlist(url: str, no_itunes: bool, no_deezer: bool, dry_run: bool, force: b
     results: list[dict] = []
     for i, track in enumerate(tracks, 1):
         console.print(f"\n[bold]({i}/{len(tracks)})[/bold]", end=" ")
-        r = process_track(track, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force)
+        r = process_track(track, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
         results.append(r)
 
     d = sum(1 for r in results if r.get("status") == "downloaded")

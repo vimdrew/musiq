@@ -15,7 +15,7 @@ import time
 import requests
 from rapidfuzz import fuzz
 
-from musiq.display import console
+from musiq.display import vprint
 from musiq.utils import artist_match as artist_match_confidence
 
 _API_ROOT = "https://api.deezer.com"
@@ -80,7 +80,7 @@ def _search_tracks(artist: str, title: str) -> list[dict]:
         resp.raise_for_status()
         return [r for r in resp.json().get("data") or [] if isinstance(r, dict)]
     except Exception as exc:
-        console.print(f"[dim][deezer] Search failed: {exc}[/dim]")
+        vprint(f"[dim][deezer] Search failed: {exc}[/dim]")
         return []
 
 

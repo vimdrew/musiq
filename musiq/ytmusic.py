@@ -1,6 +1,6 @@
 from ytmusicapi import YTMusic
 
-from musiq.display import console
+from musiq.display import vprint
 from musiq.utils import artist_match
 
 _yt = YTMusic()
@@ -48,7 +48,7 @@ def search_song(title: str, artist: str) -> dict | None:
     try:
         results = _yt.search(query, filter="songs", limit=10)
     except Exception as exc:
-        console.print(f"[yellow]⚠ YouTube Music search failed: {exc}[/yellow]")
+        vprint(f"[yellow]⚠ YouTube Music search failed: {exc}[/yellow]")
         return None
 
     if not results:

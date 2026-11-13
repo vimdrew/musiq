@@ -14,7 +14,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from musiq.config import set_user_config, user_config
-from musiq.display import console
+from musiq.display import console, vprint
 
 EMBED_BASE = "https://open.spotify.com/embed"
 HEADERS = {
@@ -489,7 +489,7 @@ def resolve_playlist_tracks(url: str) -> tuple[str, list[dict]] | None:
     try:
         return _resolve_playlist_from_api(sid)
     except Exception as exc:
-        console.print(
+        vprint(
             f"[yellow]⚠ Playlist API unavailable ({exc}) — using embed fallback[/yellow]"
         )
         return _resolve_playlist_from_embed(sid)
@@ -550,7 +550,7 @@ def _resolve_playlist_from_api(sid: str) -> tuple[str, list[dict]]:
             break
         offset += limit
 
-    console.print("[dim][spotify] playlist via API[/dim]")
+    vprint("[dim][spotify] playlist via API[/dim]")
     return name, tracks
 
 
@@ -647,7 +647,7 @@ def _resolve_playlist_from_embed(sid: str) -> tuple[str, list[dict]]:
     if not results:
         raise SpotifyError("no tracks found in playlist embed page")
 
-    console.print(
+    vprint(
         f"[dim][spotify] playlist via embed + spclient ({len(results)}/{total} tracks)[/dim]"
     )
     return name, results
@@ -701,7 +701,7 @@ def _build_preview_only(preview: list, name: str, exc: Exception,
         f"[yellow]⚠ Full playlist fetch unavailable ({exc}) — "
         f"embed preview truncated at {len(results)} track(s)[/yellow]"
     )
-    console.print(f"[dim][spotify] playlist via embed ({len(results)} tracks)[/dim]")
+    vprint(f"[dim][spotify] playlist via embed ({len(results)} tracks)[/dim]")
     return name, results
 
 
@@ -922,9 +922,9 @@ def resolve_track(url: str) -> dict | None:
     kind, sid = extract_id_and_type(url)
     api_data = _spotify_client.get_track(sid)
     if api_data is not None:
-        console.print("[dim][spotify] using API[/dim]")
+        vprint("[dim][spotify] using API[/dim]")
         return _api_to_track_dict(api_data, sid)
-    console.print("[dim][spotify] using scraper[/dim]")
+    vprint("[dim][spotify] using scraper[/dim]")
     try:
         data = fetch_next_data(kind, sid)
         entity = _navigate_entity(data)
@@ -1074,9 +1074,9 @@ def resolve_album(url: str) -> list[dict] | None:
     _, sid = extract_id_and_type(url)
     api_data = _spotify_client.get_album(sid)
     if api_data is not None:
-        console.print("[dim][spotify] using API[/dim]")
+        vprint("[dim][spotify] using API[/dim]")
         return _api_album_to_tracks(api_data)
-    console.print("[dim][spotify] using scraper[/dim]")
+    vprint("[dim][spotify] using scraper[/dim]")
     return _resolve_collection_from_embed("album", sid)
 
 
@@ -1090,7 +1090,7 @@ def resolve_playlist(url: str) -> list[dict] | None:
     _, sid = extract_id_and_type(url)
     api_data = _spotify_client.get_playlist(sid)
     if api_data is not None:
-        console.print("[dim][spotify] using API[/dim]")
+        vprint("[dim][spotify] using API[/dim]")
         tracks = _api_playlist_to_tracks(api_data)
         if not tracks:
             # The API answered but exposed no playable tracks (private,
@@ -1098,7 +1098,7 @@ def resolve_playlist(url: str) -> list[dict] | None:
             # empty result look like a valid playlist.
             console.print(_UNREADABLE_PLAYLIST_MSG)
         return tracks
-    console.print("[dim][spotify] using scraper[/dim]")
+    vprint("[dim][spotify] using scraper[/dim]")
     tracks = _resolve_collection_from_embed("playlist", sid)
     if not tracks:
         # Neither the app-token API nor the public embed could read the

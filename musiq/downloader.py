@@ -3,12 +3,18 @@ import re
 import shutil
 import tempfile
 import threading
+from contextlib import nullcontext
 from pathlib import Path
 
 import yt_dlp
 
 from musiq.config import music_dir, user_config
-from musiq.display import console
+from musiq.display import (
+    console,
+    make_download_progress,
+    set_verbose,
+    vprint,
+)
 from musiq.deezer import fetch_track_metadata as deezer_search
 from musiq.history import track_exists, get_file_path, add_download, insert_perf
 from musiq.itunes import fetch_metadata as itunes_search
@@ -85,10 +91,22 @@ def _warn_mb_no_isrc() -> None:
     global _mb_no_isrc_warned
     if _mb_no_isrc_warned:
         return
-    console.print(
+    vprint(
         "[dim][mb] no ISRC in Spotify metadata — MusicBrainz confirmation skipped[/dim]"
     )
     _mb_no_isrc_warned = True
+
+
+def _short_error(exc: BaseException) -> str:
+    """Collapse a possibly multi-line exception into one short line.
+
+    yt-dlp/requests errors often carry several lines of context; the final
+    failure line should stay readable and not dump a traceback.
+    """
+    text = " ".join(str(exc).split()) or exc.__class__.__name__
+    if len(text) > 160:
+        text = text[:157] + "..."
+    return text
 
 
 def sanitize(name: str) -> str:
@@ -252,7 +270,7 @@ def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deeze
         itunes_cache: dict[str, dict] = {}
         genre_votes: dict[str, int] = {}
         year_votes: dict[str, int] = {}
-        console.print("[dim]Fetching iTunes metadata (genre/year enrichment)...[/dim]")
+        vprint("[dim]Fetching iTunes metadata (genre/year enrichment)...[/dim]")
         for track in tracks:
             meta = itunes_search(
                 _join_artists(track),
@@ -279,7 +297,7 @@ def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deeze
 
     if not no_deezer:
         deezer_cache: dict[str, dict] = {}
-        console.print("[dim]Fetching Deezer metadata (album correction)...[/dim]")
+        vprint("[dim]Fetching Deezer metadata (album correction)...[/dim]")
         for track in tracks:
             dm = deezer_search(
                 _join_artists(track),
@@ -317,6 +335,7 @@ def _build_ydl_opts(temp_dir: Path) -> dict:
         ],
         "quiet": True,
         "no_warnings": True,
+        "noprogress": True,
         "noplaylist": True,
         "extractor_args": YDL_YOUTUBE_EXTRACTOR_ARGS,
     }
@@ -371,6 +390,29 @@ def resolve_video(url: str) -> dict | None:
         return None
 
 
+def _download_progress_hook(progress, task):
+    """yt-dlp progress hook driving a rich bar for one download."""
+
+    def hook(d: dict) -> None:
+        status = d.get("status")
+        if status == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate")
+            update = {"completed": d.get("downloaded_bytes") or 0}
+            if total:
+                update["total"] = total
+            progress.update(task, **update)
+        elif status == "finished":
+            total = (
+                d.get("total_bytes")
+                or d.get("total_bytes_estimate")
+                or d.get("downloaded_bytes")
+            )
+            if total:
+                progress.update(task, total=total, completed=total)
+
+    return hook
+
+
 def _do_download(
     dl_url: str,
     ydl_opts: dict,
@@ -378,24 +420,40 @@ def _do_download(
     artist: str,
     duration_sec: int,
     perf: PerfRecord,
+    progress=None,
 ) -> tuple[Path, int] | None:
-    dur_str = f"{duration_sec // 60}:{duration_sec % 60:02d}" if duration_sec else "--:--"
-    console.print(f"[bold blue]⬇[/bold blue] [bold white]{title}[/bold white] — [cyan]{artist}[/cyan] [dim]({dur_str})[/dim]")
-    with Timer() as t_dl:
-        try:
-            downloaded = _ytm_download(dl_url, ydl_opts)
-            filesize_kb = int(downloaded.stat().st_size / 1024)
-        except Exception as exc:
-            console.print(f"  [red]✖ Download failed for {title}: {exc}[/red]")
+    """Download one track, showing a transient size/speed bar while it runs.
+
+    *progress* is an existing rich ``Progress`` (shared by the parallel
+    worker pool); when omitted a private one is created for this download.
+    """
+    created = progress is None
+    if created:
+        progress = make_download_progress()
+    with (progress if created else nullcontext(progress)):
+        task = progress.add_task(f"{artist} — {title}", total=None)
+        hook = _download_progress_hook(progress, task)
+        # Copy so the shared options dict isn't mutated across tracks.
+        ydl_opts = {**ydl_opts, "progress_hooks": [hook]}
+        with Timer() as t_dl:
+            try:
+                downloaded = _ytm_download(dl_url, ydl_opts)
+                filesize_kb = int(downloaded.stat().st_size / 1024)
+            except Exception as exc:
+                progress.remove_task(task)
+                console.print(
+                    f"[red]✖ {artist} — {title}: {_short_error(exc)}[/red]"
+                )
+                t_dl.stop()
+                perf.t_download_ms = t_dl.elapsed_ms
+                perf.status = "failed"
+                return None
             t_dl.stop()
             perf.t_download_ms = t_dl.elapsed_ms
-            perf.status = "failed"
-            return None
-        t_dl.stop()
-        perf.t_download_ms = t_dl.elapsed_ms
-        perf.filesize_kb = filesize_kb
-        perf.bitrate_kbps = 320
-        return downloaded, filesize_kb
+            perf.filesize_kb = filesize_kb
+            perf.bitrate_kbps = 320
+            progress.remove_task(task)
+            return downloaded, filesize_kb
 
 
 def process_track(
@@ -406,7 +464,10 @@ def process_track(
     dry_run: bool = False,
     force: bool = False,
     perf_only: PerfRecord | None = None,
+    verbose: bool = False,
+    progress=None,
 ) -> dict:
+    set_verbose(verbose)
     track_id = meta.get("id", "")
     title = meta.get("title", "Unknown")
     artist = _join_artists(meta)
@@ -472,7 +533,7 @@ def process_track(
                 if yt_result:
                     video_url = f"https://www.youtube.com/watch?v={yt_result['video_id']}"
                 else:
-                    console.print(f"  [yellow]⚠ No YouTube Music match for {title} — {artist}, trying fallback[/yellow]")
+                    vprint(f"  [yellow]⚠ No YouTube Music match for {title} — {artist}, trying fallback[/yellow]")
         perf.t_search_ms = t_search.elapsed_ms
 
         itunes_meta = meta.get("_itunes_cache", {})
@@ -492,7 +553,7 @@ def process_track(
                 with ThreadPoolExecutor(max_workers=int(fetch_itunes) + int(fetch_deezer)) as ex:
                     itunes_future = ex.submit(itunes_search, artist, title) if fetch_itunes else None
                     deezer_future = ex.submit(deezer_search, artist, title) if fetch_deezer else None
-                    dl_result = _do_download(dl_url, ydl_opts, title, artist, duration_sec, perf)
+                    dl_result = _do_download(dl_url, ydl_opts, title, artist, duration_sec, perf, progress)
                     if dl_result is None:
                         total_timer.stop()
                         perf.t_total_ms = total_timer.elapsed_ms
@@ -509,7 +570,7 @@ def process_track(
             perf.t_itunes_ms = itunes_timer.elapsed_ms if fetch_itunes else 0
         else:
             perf.t_itunes_ms = 0
-            dl_result = _do_download(dl_url, ydl_opts, title, artist, duration_sec, perf)
+            dl_result = _do_download(dl_url, ydl_opts, title, artist, duration_sec, perf, progress)
             if dl_result is None:
                 total_timer.stop()
                 perf.t_total_ms = total_timer.elapsed_ms
@@ -565,9 +626,12 @@ def process_track(
                     album_artist=_folder_artist(meta, artist),
                 )
                 os.replace(part_path, final_path)
-            except Exception:
+            except Exception as exc:
                 part_path.unlink(missing_ok=True)
-                console.print(f"  [yellow]⚠ Tags not written for {title}[/yellow]")
+                console.print(
+                    f"[red]✖ {artist} — {title}: tagging failed "
+                    f"({_short_error(exc)})[/red]"
+                )
                 perf.t_tag_ms = ttag.elapsed_ms
                 total_timer.stop()
                 perf.t_total_ms = total_timer.elapsed_ms
@@ -584,7 +648,7 @@ def process_track(
     insert_perf(perf)
 
     duration_str = f"{duration_sec // 60}:{duration_sec % 60:02d}" if duration_sec else "--:--"
-    console.print(f"  [green]✓ Downloaded:[/green] {title} — {artist} ({duration_str})")
+    console.print(f"[green]✓[/green] {artist} — {title} ({duration_str})")
 
     return {"status": "downloaded", "title": title, "artist": artist, "duration": duration_sec}
 
@@ -617,13 +681,15 @@ def handle_url(
     dry_run: bool = False,
     force: bool = False,
     workers: int = 3,
+    verbose: bool = False,
 ) -> list[dict]:
     MUSIQ_DIR.mkdir(parents=True, exist_ok=True)
+    set_verbose(verbose)
 
     resolved = resolve_entity(url)
     if resolved is None:
-        console.print("[yellow]Could not resolve Spotify URL. Falling back to fallback handler...[/yellow]")
-        return _fallback_url(url, dry_run=dry_run, no_itunes=no_itunes, no_deezer=no_deezer, force=force)
+        vprint("[yellow]Could not resolve Spotify URL. Falling back to fallback handler...[/yellow]")
+        return _fallback_url(url, dry_run=dry_run, no_itunes=no_itunes, no_deezer=no_deezer, force=force, verbose=verbose)
 
     tracks = resolved if isinstance(resolved, list) else [resolved]
     if not tracks:
@@ -641,37 +707,37 @@ def handle_url(
         return [{"status": "dry-run", "title": t.get("title", "?"), "artist": _join_artists(t), "duration": 0} for t in tracks]
 
     if len(tracks) >= 3 and workers > 1:
-        return _parallel_process(tracks, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, workers=workers)
+        return _parallel_process(tracks, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, workers=workers, verbose=verbose)
     else:
         results = []
         for t in tracks:
-            r = process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force)
+            r = process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
             results.append(r)
         return results
 
 
 def _parallel_process(tracks: list[dict], **kwargs) -> list[dict]:
     from concurrent.futures import ThreadPoolExecutor
-    from musiq.display import make_progress
 
     total = len(tracks)
     results_map: dict[int, dict] = {}
     result_lock = threading.Lock()
-    track_kwargs = {k: v for k, v in kwargs.items() if k in ("no_itunes", "no_deezer", "dry_run", "force", "perf_only")}
+    track_kwargs = {
+        k: v
+        for k, v in kwargs.items()
+        if k in ("no_itunes", "no_deezer", "dry_run", "force", "perf_only", "verbose")
+    }
     max_workers = kwargs.get("workers", 3)
 
-    with make_progress() as progress:
-        task = progress.add_task("[cyan]Downloading tracks...", total=total)
-
+    with make_download_progress() as progress:
         def worker(idx_track):
             idx, track = idx_track
             try:
-                r = process_track(track, **track_kwargs)
+                r = process_track(track, progress=progress, **track_kwargs)
             except Exception as exc:
                 r = {"status": "failed", "title": track.get("title", "?"), "artist": _join_artists(track), "duration": 0}
             with result_lock:
                 results_map[idx] = r
-                progress.advance(task)
             return r
 
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -680,7 +746,7 @@ def _parallel_process(tracks: list[dict], **kwargs) -> list[dict]:
     return [results_map[i] for i in range(total)]
 
 
-def _fallback_url(url: str, *, dry_run: bool = False, no_itunes: bool = False, no_deezer: bool = False, force: bool = False) -> list[dict]:
+def _fallback_url(url: str, *, dry_run: bool = False, no_itunes: bool = False, no_deezer: bool = False, force: bool = False, verbose: bool = False) -> list[dict]:
     if dry_run:
         console.print(f"  [cyan]Would download from URL:[/cyan] {url}")
         return [{"status": "dry-run", "title": url, "artist": "?", "duration": 0}]
@@ -733,11 +799,11 @@ def _fallback_url(url: str, *, dry_run: bool = False, no_itunes: bool = False, n
                     if len(tracks) > 1 and kind == "album":
                         _enrich_album_batch(tracks, no_itunes=no_itunes, no_deezer=no_deezer)
                     return [
-                        process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force)
+                        process_track(t, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=False, force=force, verbose=verbose)
                         for t in tracks
                     ]
         except Exception as exc:
-            console.print(f"[yellow]⚠ Fallback handler failed: {exc}[/yellow]")
+            vprint(f"[yellow]⚠ Fallback handler failed: {_short_error(exc)}[/yellow]")
 
     console.print(f"[red]✖ Could not resolve Spotify URL: {url}[/red]")
     return []
@@ -750,8 +816,10 @@ def handle_search_selection(
     no_deezer: bool = False,
     dry_run: bool = False,
     force: bool = False,
+    verbose: bool = False,
 ) -> dict:
     MUSIQ_DIR.mkdir(parents=True, exist_ok=True)
+    set_verbose(verbose)
     from musiq.spotify import search_track_on_spotify, _spotify_client, _api_to_track_dict
     spotify_id = search_track_on_spotify(
         song_meta.get("title", ""),
@@ -771,4 +839,4 @@ def handle_search_selection(
         track_data = _spotify_client.get_track(spotify_id)
         if track_data:
             meta = _api_to_track_dict(track_data, spotify_id)
-    return process_track(meta, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force)
+    return process_track(meta, no_itunes=no_itunes, no_deezer=no_deezer, dry_run=dry_run, force=force, verbose=verbose)

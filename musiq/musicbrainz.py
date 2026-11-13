@@ -40,7 +40,7 @@ from urllib.parse import quote
 import requests
 from rapidfuzz import fuzz
 
-from musiq.display import console
+from musiq.display import vprint
 
 MB_BASE = "https://musicbrainz.org/ws/2"
 MB_USER_AGENT = "musiq/0.2.0 (https://github.com/musiq/musiq)"
@@ -584,7 +584,7 @@ def log_confirmation(result: dict) -> None:
     text = ", ".join(parts)
     if detail:
         text += f" [dim]({'; '.join(detail)})[/dim]"
-    console.print(f"[{style}][mb] {isrc}: {text}[/{style}]")
+    vprint(f"[{style}][mb] {isrc}: {text}[/{style}]")
 
 
 def confirm_and_log(

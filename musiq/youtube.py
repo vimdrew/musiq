@@ -20,7 +20,7 @@ from typing import Callable
 import yt_dlp
 from rapidfuzz import fuzz
 
-from musiq.display import console
+from musiq.display import vprint
 
 _TOP_N = 10
 
@@ -231,7 +231,7 @@ def search_best_audio(
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(f"ytsearch{_TOP_N}:{query}", download=False)
     except Exception as exc:
-        console.print(f"[yellow]⚠ YouTube search failed: {exc}[/yellow]")
+        vprint(f"[yellow]⚠ YouTube search failed: {exc}[/yellow]")
         return None
 
     entries = [e for e in (info or {}).get("entries", []) if e and e.get("id")]
@@ -253,7 +253,7 @@ def search_best_audio(
 
     if not scored:
         if excluded:
-            console.print(
+            vprint(
                 f"[dim]  yt-fallback: all {_TOP_N} results duration-excluded for "
                 f"{expected_duration_sec}s; falling through to ytsearch1[/dim]"
             )
@@ -261,10 +261,10 @@ def search_best_audio(
 
     scored.sort(key=lambda s: (s[0], s[1].get("view_count") or 0), reverse=True)
 
-    console.print(f"[dim]  yt-fallback pick:[/dim] {_describe(*scored[0])}")
+    vprint(f"[dim]  yt-fallback pick:[/dim] {_describe(*scored[0])}")
     for run in scored[1:4]:
-        console.print(f"[dim]    vs [/dim]{_describe(*run)}")
+        vprint(f"[dim]    vs [/dim]{_describe(*run)}")
     if excluded:
-        console.print(f"[dim]    ({excluded} of {len(entries)} results duration-excluded)[/dim]")
+        vprint(f"[dim]    ({excluded} of {len(entries)} results duration-excluded)[/dim]")
 
     return f"https://www.youtube.com/watch?v={scored[0][1]['id']}"

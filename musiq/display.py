@@ -7,6 +7,8 @@ from rich.progress import (
     SpinnerColumn,
     TextColumn,
     BarColumn,
+    DownloadColumn,
+    TransferSpeedColumn,
     TimeElapsedColumn,
 )
 from rich import box
@@ -14,6 +16,25 @@ from rich.text import Text
 
 console = Console()
 err_console = Console(file=sys.stderr)
+
+# Global verbosity for the download pipeline. Off by default so normal runs
+# stay to one line per track; ``--verbose`` turns the diagnostics back on.
+_verbose = False
+
+
+def set_verbose(enabled: bool) -> None:
+    global _verbose
+    _verbose = bool(enabled)
+
+
+def is_verbose() -> bool:
+    return _verbose
+
+
+def vprint(*args, **kwargs) -> None:
+    """``console.print`` for diagnostics that only ``--verbose`` shows."""
+    if _verbose:
+        console.print(*args, **kwargs)
 
 
 def make_progress() -> Progress:
@@ -24,6 +45,18 @@ def make_progress() -> Progress:
         TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
         TimeElapsedColumn(),
         console=console,
+    )
+
+
+def make_download_progress() -> Progress:
+    """Transient bar for a single file download (size + speed)."""
+    return Progress(
+        TextColumn("{task.description}"),
+        BarColumn(),
+        DownloadColumn(),
+        TransferSpeedColumn(),
+        console=console,
+        transient=True,
     )
 
 
