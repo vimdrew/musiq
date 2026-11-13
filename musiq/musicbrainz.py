@@ -66,6 +66,25 @@ _VERDICT_STYLE = {
 _spacing_lock = threading.Lock()
 _last_request_at = 0.0
 
+# Session cache for MusicBrainz lookups, keyed by the resource path and
+# query — an ISRC, a recording's releases/album, or a recording search.
+# These are read-only catalog answers that can't change within a run, and
+# the same track is often looked up more than once (download retries, the
+# same song in several playlists, retag re-runs), so remember successful
+# responses and skip both the network and the 1 req/s spacing gate. Only
+# 200 responses with a parsed body are cached, so a timeout or 5xx can
+# never poison the session.
+_RESPONSE_CACHE: dict[tuple, tuple[dict, int]] = {}
+_RESPONSE_CACHE_LOCK = threading.Lock()
+
+
+def _cache_key(path: str, params: dict, ua: str | None) -> tuple:
+    return (
+        path,
+        tuple(sorted((k, str(v)) for k, v in params.items())),
+        ua or MB_USER_AGENT,
+    )
+
 
 def _normalise(text: str) -> str:
     """Lowercase, strip punctuation, collapse whitespace runs."""
@@ -102,8 +121,16 @@ def _mb_get(
     """GET a MusicBrainz endpoint honouring the global spacing gate.
 
     Returns (json_body_or_None, http_status_or_None). One retry for
-    500/502/503 after a short sleep. Never raises.
+    500/502/503 after a short sleep. Never raises. Successful responses
+    are memoised for the session, so a repeated recording/album lookup
+    costs nothing.
     """
+    cache_key = _cache_key(path, params, ua)
+    with _RESPONSE_CACHE_LOCK:
+        cached = _RESPONSE_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
     if not _space_for_request(deadline):
         return None, None
     try:
@@ -118,9 +145,12 @@ def _mb_get(
         return None, None
     if status == 200:
         try:
-            return resp.json(), 200
+            body = resp.json()
         except ValueError:
             return None, 200
+        with _RESPONSE_CACHE_LOCK:
+            _RESPONSE_CACHE.setdefault(cache_key, (body, 200))
+        return body, 200
     if status in _RETRYABLE and not _retried:
         remaining = deadline - time.monotonic()
         if remaining > _RETRY_SLEEP:

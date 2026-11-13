@@ -28,7 +28,7 @@ MUSIQ_DIR = Path.home() / ".musiq"
 _INVALID_CHARS = re.compile(r'[<>:"/\\|?*]')
 _CONFIDENCE_THRESHOLD = 0.6
 _DEEZER_CONFIDENCE = 0.9
-_MB_JOIN_TIMEOUT = 6.0
+_MB_JOIN_TIMEOUT = 2.0
 
 
 def _load_config() -> dict[str, str]:
