@@ -8,12 +8,12 @@ import secrets
 import time
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 from urllib.parse import urlencode, urlparse, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
 
+from musiq.config import set_user_config, user_config
 from musiq.display import console
 
 EMBED_BASE = "https://open.spotify.com/embed"
@@ -32,25 +32,14 @@ class SpotifyError(Exception):
     pass
 
 
-_CONFIG_PATH = Path.home() / ".musiq" / "config"
-
-
 def _load_env_fallback() -> tuple[str | None, str | None]:
     client_id = os.environ.get("SPOTIFY_CLIENT_ID")
     client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET")
     if client_id and client_secret:
         return client_id, client_secret
-    cfg = _CONFIG_PATH
-    if cfg.is_file():
-        try:
-            for line in cfg.read_text().splitlines():
-                line = line.strip()
-                if line.startswith("SPOTIFY_CLIENT_ID="):
-                    client_id = line.split("=", 1)[1]
-                elif line.startswith("SPOTIFY_CLIENT_SECRET="):
-                    client_secret = line.split("=", 1)[1]
-        except OSError:
-            pass
+    cfg = user_config()
+    client_id = client_id or cfg.get("SPOTIFY_CLIENT_ID")
+    client_secret = client_secret or cfg.get("SPOTIFY_CLIENT_SECRET")
     return client_id, client_secret
 
 
@@ -61,37 +50,12 @@ def _read_config_value(key: str) -> str | None:
     value = os.environ.get(key)
     if value:
         return value.strip()
-    if _CONFIG_PATH.is_file():
-        try:
-            for line in _CONFIG_PATH.read_text().splitlines():
-                line = line.strip()
-                if line.startswith(f"{key}="):
-                    return line.split("=", 1)[1].strip()
-        except OSError:
-            pass
-    return None
+    return user_config().get(key)
 
 
 def _write_config_value(key: str, value: str) -> None:
     """Set a single KEY=value in ~/.musiq/config, preserving other lines."""
-    _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    lines = []
-    if _CONFIG_PATH.is_file():
-        lines = _CONFIG_PATH.read_text().splitlines()
-
-    new_lines = []
-    written = False
-    for line in lines:
-        k = line.split("=", 1)[0] if "=" in line else None
-        if k == key:
-            new_lines.append(f"{key}={value}")
-            written = True
-        else:
-            new_lines.append(line)
-    if not written:
-        new_lines.append(f"{key}={value}")
-
-    _CONFIG_PATH.write_text("\n".join(new_lines) + "\n")
+    set_user_config(key, value)
 
 
 # ── Authorization Code + PKCE (playlist reads) ────────────────────

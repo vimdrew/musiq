@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yt_dlp
 
-from musiq.config import music_dir
+from musiq.config import music_dir, user_config
 from musiq.display import console
 from musiq.deezer import fetch_track_metadata as deezer_search
 from musiq.history import track_exists, get_file_path, add_download, insert_perf
@@ -28,18 +28,7 @@ _MB_JOIN_TIMEOUT = 6.0
 
 
 def _load_config() -> dict[str, str]:
-    cfg: dict[str, str] = {}
-    config_path = Path.home() / ".musiq" / "config"
-    if config_path.is_file():
-        try:
-            for line in config_path.read_text().splitlines():
-                line = line.strip()
-                if "=" in line and not line.startswith("#"):
-                    key, _, value = line.partition("=")
-                    cfg[key.strip()] = value.strip()
-        except OSError:
-            pass
-    return cfg
+    return user_config()
 
 
 def _cookies_browser() -> str | None:

@@ -2,13 +2,11 @@ import hashlib
 import os
 import secrets
 import time
-from pathlib import Path
 
 import requests
 
+from musiq.config import update_user_config, user_config, user_config_path
 from musiq.display import console
-
-_CONFIG_PATH = Path.home() / ".musiq" / "config"
 
 
 # ── Config ────────────────────────────────────────────────────────
@@ -21,41 +19,20 @@ def _load_navidrome_config() -> tuple[str | None, str | None, str | None]:
     if url and user and password:
         return url, user, password
 
-    cfg = _CONFIG_PATH
-    if cfg.is_file():
-        try:
-            for line in cfg.read_text().splitlines():
-                line = line.strip()
-                if line.startswith("NAVIDROME_URL="):
-                    url = url or line.split("=", 1)[1]
-                elif line.startswith("NAVIDROME_USER="):
-                    user = user or line.split("=", 1)[1]
-                elif line.startswith("NAVIDROME_PASSWORD="):
-                    password = password or line.split("=", 1)[1]
-        except OSError:
-            pass
+    cfg = user_config()
+    url = url or cfg.get("NAVIDROME_URL")
+    user = user or cfg.get("NAVIDROME_USER")
+    password = password or cfg.get("NAVIDROME_PASSWORD")
     return url, user, password
 
 
 def _save_navidrome_config(url: str, user: str, password: str) -> None:
     """Append navidrome fields to ~/.musiq/config, preserving existing lines."""
-    _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    lines = []
-    if _CONFIG_PATH.is_file():
-        lines = _CONFIG_PATH.read_text().splitlines()
-
-    keys = {"NAVIDROME_URL": url, "NAVIDROME_USER": user, "NAVIDROME_PASSWORD": password}
-    new_lines = []
-    for line in lines:
-        key = line.split("=", 1)[0] if "=" in line else None
-        if key in keys:
-            new_lines.append(f"{key}={keys.pop(key)}")
-        else:
-            new_lines.append(line)
-    for key, val in keys.items():
-        new_lines.append(f"{key}={val}")
-
-    _CONFIG_PATH.write_text("\n".join(new_lines) + "\n")
+    update_user_config({
+        "NAVIDROME_URL": url,
+        "NAVIDROME_USER": user,
+        "NAVIDROME_PASSWORD": password,
+    })
 
 
 def ensure_navidrome_config() -> tuple[str, str, str] | None:
@@ -73,7 +50,7 @@ def ensure_navidrome_config() -> tuple[str, str, str] | None:
     password = password or click.prompt("Password", hide_input=True)
 
     _save_navidrome_config(url, user, password)
-    console.print(f"[green]✓ Config saved to {_CONFIG_PATH}[/green]")
+    console.print(f"[green]✓ Config saved to {user_config_path()}[/green]")
     return url, user, password
 
 
