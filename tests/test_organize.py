@@ -265,6 +265,40 @@ class ScanLibraryTest(unittest.TestCase):
         self.assertEqual(issues[0].category, "rename")
         self.assertEqual(issues[0].target_folder, "R U Still Down_ [Remember Me]")
 
+    def test_scan_treats_curly_tag_and_straight_folder_as_same(self):
+        """Folder "Couldn't", tag "Couldn’t" → already correct, no issue."""
+        files = self._make_album("Artist", "Couldn't", title="Song")
+        self._write_tags(files[0], album="Couldn\u2019t", title="Song")
+
+        self.assertEqual(scan_library(self.music), [])
+
+    def test_scan_treats_curly_folder_and_straight_tag_as_same(self):
+        """Folder "Couldn’t", tag "Couldn't" → already correct, no issue."""
+        files = self._make_album("Artist", "Couldn\u2019t", title="Song")
+        self._write_tags(files[0], album="Couldn't", title="Song")
+
+        self.assertEqual(scan_library(self.music), [])
+
+    def test_scan_normalizes_quotes_in_target_folder(self):
+        """A rename target uses straight quotes even when the tag is curly."""
+        files = self._make_album("Artist", "Wrong", title="Song")
+        self._write_tags(files[0], album="Don\u2019t Stop", title="Song")
+
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].target_folder, "Don't Stop")
+
+    def test_scan_merges_into_quote_variant_target(self):
+        """A curly target folder is found and merged into, not duplicated."""
+        self._make_album("Artist", "Source", album_tag="Couldn\u2019t",
+                         files=["01 - a.mp3"], title="a")
+        self._make_album("Artist", "Couldn't", files=["02 - b.mp3"])
+
+        issues = scan_library(self.music)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].category, "merge")
+        self.assertEqual(issues[0].target_folder, "Couldn't")
+
 
 class RenameFolderTest(unittest.TestCase):
     def test_dry_run_returns_pending(self):
@@ -492,6 +526,62 @@ class RenameFolderTest(unittest.TestCase):
             result = rename_folder(issue, dry_run=False)
         self.assertEqual(result, "failed")
 
+    def test_apply_merges_into_quote_variant_folder(self):
+        """Target exists under a curly spelling → merge into it, don't rename."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            source = music / "Test" / "Source"
+            target = music / "Test" / "Couldn\u2019t"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+            src_file = source / "01 - a.mp3"
+            src_file.write_bytes(b"data")
+            (target / "02 - b.mp3").write_bytes(b"data")
+
+            issue = FolderIssue(
+                artist_folder="Test", album_folder="Source",
+                tag_album="Couldn't", target_folder="Couldn't",
+                files=[src_file], category="merge",
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+
+            self.assertEqual(result, "merged")
+            self.assertTrue((target / "01 - a.mp3").is_file())
+            self.assertFalse(source.is_dir())
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_apply_collision_normalizes_quote_variant_filename(self):
+        """'Couldn’t - Song.mp3' and "Couldn't - Song.mp3" are the same file."""
+        tmpdir = Path(tempfile.mkdtemp())
+        try:
+            music = tmpdir / "Music"
+            source = music / "Test" / "Source"
+            target = music / "Test" / "Target"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+            src_file = source / "Couldn\u2019t - Song.mp3"
+            src_file.write_bytes(b"data")
+            (target / "Couldn't - Song.mp3").write_bytes(b"data2")
+
+            issue = FolderIssue(
+                artist_folder="Test", album_folder="Source",
+                tag_album="Target", target_folder="Target",
+                files=[src_file], category="merge",
+            )
+            with mock.patch("musiq.folders.music_dir", return_value=music):
+                result = rename_folder(issue, dry_run=False)
+
+            self.assertEqual(result, "collision")
+            self.assertTrue(src_file.is_file())
+            self.assertEqual(
+                (target / "Couldn't - Song.mp3").read_bytes(), b"data2"
+            )
+        finally:
+            shutil.rmtree(tmpdir)
+
     def test_non_rename_category_returns_skipped(self):
         issue = FolderIssue(
             artist_folder="Test", album_folder="Folder",
@@ -499,6 +589,20 @@ class RenameFolderTest(unittest.TestCase):
             files=[], category="mixed",
         )
         self.assertEqual(rename_folder(issue, dry_run=False), "skipped")
+
+
+class QuoteNormalizationTest(unittest.TestCase):
+    def test_maps_curly_quotes_to_straight(self):
+        self.assertEqual(
+            musiq.folders.normalize_quotes(
+                "Couldn\u2019t \u2018x\u2019 \u201cy\u201d"
+            ),
+            "Couldn't 'x' \"y\"",
+        )
+
+    def test_straight_quotes_are_unchanged(self):
+        text = "Couldn't \"quote\""
+        self.assertEqual(musiq.folders.normalize_quotes(text), text)
 
 
 class OrganizeCommandTest(unittest.TestCase):

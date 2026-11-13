@@ -14,6 +14,36 @@ from musiq.display import console
 from musiq.downloader import sanitize
 from musiq.utils import strip_track_prefix
 
+# Curly single/double quotes that should be treated as their straight ASCII
+# equivalents, so "Couldn't" and "Couldn’t" resolve to the same folder.
+_CURLY_QUOTES = str.maketrans({
+    "\u2018": "'",  # ‘
+    "\u2019": "'",  # ’
+    "\u201c": '"',  # “
+    "\u201d": '"',  # ”
+})
+
+
+def normalize_quotes(text: str) -> str:
+    """Map curly single/double quotes to straight ASCII (' and ")."""
+    return text.translate(_CURLY_QUOTES)
+
+
+def _file_key(name: str) -> str:
+    """Comparison key for a file name, ignoring track prefix and quote style."""
+    return normalize_quotes(strip_track_prefix(name)).casefold()
+
+
+def _find_dir(parent: Path, name: str) -> Path | None:
+    """Find a child directory of *parent* matching *name* modulo quote style."""
+    if not parent.is_dir():
+        return None
+    wanted = normalize_quotes(name)
+    for child in sorted(parent.iterdir()):
+        if child.is_dir() and normalize_quotes(child.name) == wanted:
+            return child
+    return None
+
 
 @dataclass
 class FolderIssue:
@@ -132,7 +162,7 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
                     artist_folder=artist_dir.name,
                     album_folder=album_folder,
                     tag_album=dominant,
-                    target_folder=sanitize(dominant),
+                    target_folder=sanitize(normalize_quotes(dominant)),
                     files=all_files,
                     untagged=untagged.get(album_folder, []),
                     category="mixed",
@@ -142,22 +172,24 @@ def scan_library(music_dir: Path) -> list[FolderIssue]:
             tag_album = tags[0]
             entries = tag_entries[tag_album]
             files = [f for f, _ in entries]
-            target = sanitize(tag_album)
+            target = sanitize(normalize_quotes(tag_album))
 
-            # Already correct — the folder name matches what sanitize() would produce.
-            if album_folder == target:
+            # Already correct — the folder name matches what sanitize() would
+            # produce, ignoring curly/straight quote differences.
+            if normalize_quotes(album_folder) == target:
                 continue
 
-            # Collision check first — does a target file already exist?
-            target_dir = artist_dir / target
-            if target_dir.exists() and target_dir.is_dir() and target != album_folder:
+            # Collision check first — does a target folder already exist
+            # (under either quote spelling)?
+            target_dir = _find_dir(artist_dir, target)
+            if target_dir is not None and target_dir.name != album_folder:
                 # A same-named file already inside the target → real conflict.
                 existing_names = {
-                    strip_track_prefix(f.name).casefold()
+                    _file_key(f.name)
                     for f in target_dir.iterdir()
                     if f.is_file()
                 }
-                if any(strip_track_prefix(f.name).casefold() in existing_names for f in files):
+                if any(_file_key(f.name) in existing_names for f in files):
                     category = "collision"
                 else:
                     # Folder exists but the file doesn't — safe to move into it.
@@ -204,8 +236,12 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
     artist_path = music_dir() / issue.artist_folder
     source = artist_path / issue.album_folder
     target = artist_path / issue.target_folder
+    # Find the target folder even if it's spelled with different quote
+    # characters (e.g. "Couldn’t" vs "Couldn't").
+    existing_target = _find_dir(artist_path, issue.target_folder)
 
-    if target.exists() and target.is_dir():
+    if existing_target is not None and existing_target != source:
+        target = existing_target
         if not source.is_dir():
             console.print(f"[red]✖ Source folder not found:[/red] {source}")
             return "failed"
@@ -223,17 +259,17 @@ def rename_folder(issue: FolderIssue, *, dry_run: bool = True) -> str:
         # is already there (the true conflict).  Colliding files are skipped
         # and reported, the others still move.
         existing_names = {
-            strip_track_prefix(f.name).casefold()
+            _file_key(f.name)
             for f in target.iterdir()
             if f.is_file()
         }
         to_move = [
             f for f in issue.files
-            if strip_track_prefix(f.name).casefold() not in existing_names
+            if _file_key(f.name) not in existing_names
         ]
         blocking = [
             f for f in issue.files
-            if strip_track_prefix(f.name).casefold() in existing_names
+            if _file_key(f.name) in existing_names
         ]
 
         for f in blocking:
