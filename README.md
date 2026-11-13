@@ -162,7 +162,8 @@ musiq unplayed --out unplayed.txt
 3. **Search** YouTube Music via `ytmusicapi` for best matching song → video ID
 4. **Download** video via yt-dlp → FFmpeg → MP3 320 kbps
 5. **Tag** with eyeD3: title, artist, album, track#, year, genre, composer + cover art
-6. **Save** to `~/Music/<Artist>/<Album>/<NN - Artist - Title.mp3>`
+6. **Save** to `~/Music/<Artist>/<Album>/<Artist - Title.mp3>` (track
+   number is kept in the ID3 tag, not in the filename)
 7. **Record** in SQLite history + performance log
 
 For **album downloads**, iTunes/Deezer lookups (and the album name) are decided
@@ -200,8 +201,8 @@ By default (with `MUSIC_DIR=~/Music` in `.env`):
 ~/Music/
   Daft Punk/
     Discovery/
-      01 - Daft Punk - One More Time.mp3
-      02 - Daft Punk - Aerodynamic.mp3
+      Daft Punk - One More Time.mp3
+      Daft Punk - Aerodynamic.mp3
   ...
 ```
 

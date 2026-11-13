@@ -524,7 +524,9 @@ def process_track(
 
         album_dir = music_dir() / sanitize(_folder_artist(meta, artist)) / sanitize(album)
         album_dir.mkdir(parents=True, exist_ok=True)
-        out_stem = f"{track_num:02d} - {sanitize(artist)} - {sanitize(title)}"
+        # Track number lives in the ID3 TRCK tag only — filenames stay
+        # "<Artist> - <Title>.mp3" so the library isn't ordered by name.
+        out_stem = f"{sanitize(artist)} - {sanitize(title)}"
         final_path = album_dir / f"{out_stem}.mp3"
 
         if final_path.exists() and not force:
