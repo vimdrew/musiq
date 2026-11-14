@@ -298,6 +298,42 @@ class ScoreFileTest(unittest.TestCase):
         )
 
 
+class PrintGroupMarkupTest(unittest.TestCase):
+    """Duplicate titles/artists with Rich markup render literally."""
+
+    def test_bracketed_values_render_without_markup_error(self):
+        group = [
+            TrackFile(
+                path=Path("/music/Artist/One/Song [/bad].mp3"),
+                mtime=1.0,
+                title="Song [/bad]",
+                artist="A [b] C",
+                album="Alb [x]",
+                duration_sec=200.0,
+                score=1.0,
+                keep_reason="lossless",
+            ),
+            TrackFile(
+                path=Path("/music/Artist/Two/Song [/bad].mp3"),
+                mtime=1.0,
+                title="Song [/bad]",
+                artist="A [b] C",
+                album="Alb [x]",
+                duration_sec=200.0,
+                score=0.5,
+            ),
+        ]
+        out = io.StringIO()
+
+        with mock.patch.object(duplicates, "console", Console(file=out, width=160)):
+            duplicates._print_group(group, Path("/music"))
+
+        text = out.getvalue()
+        self.assertIn("Song [/bad]", text)
+        self.assertIn("A [b] C", text)
+        self.assertIn("Alb [x]", text)
+
+
 class DeletePathsHistoryTest(unittest.TestCase):
     """Deleting a duplicate must not leave a history row pointing at it."""
 

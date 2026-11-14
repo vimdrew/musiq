@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import click
+from rich.markup import escape
 from rich.table import Table
 
 from musiq.audiofiles import read_audio_tags, scan_library
@@ -211,7 +212,10 @@ def _human_size(n: int) -> str:
 
 
 def _print_group(group: list[TrackFile], music_dir: Path) -> None:
-    console.print(f"\n[bold]{group[0].title}[/bold] — [cyan]{group[0].artist}[/cyan]")
+    console.print(
+        f"\n[bold]{escape(group[0].title)}[/bold] — "
+        f"[cyan]{escape(group[0].artist)}[/cyan]"
+    )
     table = Table(box=None)
     table.add_column("#", style="dim")
     table.add_column("File", style="white")
@@ -233,8 +237,8 @@ def _print_group(group: list[TrackFile], music_dir: Path) -> None:
             mark = "[yellow]DELETE?[/yellow]"
         table.add_row(
             str(i),
-            rel,
-            r.album or "",
+            escape(rel),
+            escape(r.album or ""),
             dur,
             bit,
             _human_size(r.size_bytes),

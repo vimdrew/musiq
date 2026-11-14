@@ -14,6 +14,7 @@ from rich.progress import (
 )
 from rich import box
 from rich.filesize import decimal
+from rich.markup import escape
 from rich.text import Text
 
 console = Console()
@@ -164,8 +165,8 @@ def summary_table(results: list[dict]) -> Table:
         dur_str = f"{int(d // 60)}:{int(d % 60):02d}" if d else "--:--"
         table.add_row(
             f"[{color}]{status_icon.get(st, st)}[/{color}]",
-            r.get("title", "?"),
-            r.get("artist", "?"),
+            escape(str(r.get("title", "?"))),
+            escape(str(r.get("artist", "?"))),
             dur_str,
         )
     return table

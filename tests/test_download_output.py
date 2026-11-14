@@ -266,6 +266,29 @@ class VerboseGatingTest(unittest.TestCase):
         self.assertIn("Search failed: boom", self.out.getvalue())
 
 
+class SummaryTableMarkupTest(unittest.TestCase):
+    """Titles/artists with Rich markup must render literally, not crash."""
+
+    def test_bracketed_title_and_artist_render_without_markup_error(self):
+        out = io.StringIO()
+        table = display.summary_table(
+            [
+                {
+                    "status": "downloaded",
+                    "title": "Song [/bad]",
+                    "artist": "A [b] C",
+                    "duration": 60,
+                },
+            ]
+        )
+
+        Console(file=out, width=120).print(table)
+
+        text = out.getvalue()
+        self.assertIn("Song [/bad]", text)
+        self.assertIn("A [b] C", text)
+
+
 class DownloadCommandSummaryTest(unittest.TestCase):
     def setUp(self):
         self.out = io.StringIO()
