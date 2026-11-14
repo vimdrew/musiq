@@ -152,8 +152,8 @@ def make_download_progress() -> Progress:
 def summary_table(results: list[dict]) -> Table:
     table = Table(box=box.ROUNDED, title="Download Summary")
     table.add_column("Status", style="bold")
-    table.add_column("Title", style="cyan")
-    table.add_column("Artist", style="magenta")
+    table.add_column("Title", style="cyan", no_wrap=True, overflow="ellipsis", max_width=30)
+    table.add_column("Artist", style="magenta", no_wrap=True, overflow="ellipsis", max_width=23)
     table.add_column("Duration", style="white")
 
     status_icon = {"downloaded": "OK", "skipped": "SKIP", "failed": "FAIL"}

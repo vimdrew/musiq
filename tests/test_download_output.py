@@ -289,6 +289,31 @@ class SummaryTableMarkupTest(unittest.TestCase):
         self.assertIn("A [b] C", text)
 
 
+class SummaryTableWrapTest(unittest.TestCase):
+    """Long titles/artists truncate instead of wrapping to extra lines."""
+
+    def test_long_title_and_many_artists_stay_on_one_line_per_row(self):
+        title = "x" * 60
+        artist = "Artist One, Artist Two, Artist Three, Artist Four"
+        table = display.summary_table(
+            [
+                {"status": "downloaded", "title": title, "artist": artist, "duration": 60},
+                {"status": "failed", "title": title, "artist": artist, "duration": 60},
+            ]
+        )
+
+        out = io.StringIO()
+        Console(file=out, width=80).print(table)
+
+        text = out.getvalue()
+        lines = text.splitlines()
+        # Each row occupies exactly one line: a wrapping column would repeat
+        # the title/artist across extra lines.
+        self.assertEqual(sum("x" in ln for ln in lines), 2)
+        self.assertEqual(sum("Artist One" in ln for ln in lines), 2)
+        self.assertIn("\u2026", text)
+
+
 class DownloadCommandSummaryTest(unittest.TestCase):
     def setUp(self):
         self.out = io.StringIO()
