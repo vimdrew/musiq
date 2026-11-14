@@ -728,7 +728,9 @@ def process_track(
         album_dir.mkdir(parents=True, exist_ok=True)
         # Track number lives in the ID3 TRCK tag only — filenames stay
         # "<Artist> - <Title>.mp3" so the library isn't ordered by name.
-        out_stem = f"{sanitize(artist)} - {sanitize(title)}"
+        # The name uses the primary artist (the same one the folder uses);
+        # the full artist list still goes into TPE1.
+        out_stem = f"{sanitize(primary_artist(artist))} - {sanitize(title)}"
         final_path, skip_existing, overwrite = _claim_output_path(
             album_dir, out_stem, track_id=track_id, force=force
         )

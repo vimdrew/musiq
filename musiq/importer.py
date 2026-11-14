@@ -229,7 +229,9 @@ def import_youtube(url: str) -> dict:
     # ── Destination resolution (no download needed) ──────────────
     album_dir = music_dir() / sanitize(primary_artist(album_artist)) / sanitize(album)
     # Track number is written to the ID3 tag only, never to the filename.
-    out_stem = f"{sanitize(artist)} - {sanitize(title)}"
+    # The name uses the primary artist (the same one the folder uses); the
+    # full artist list still goes into TPE1.
+    out_stem = f"{sanitize(primary_artist(artist))} - {sanitize(title)}"
     final_path = album_dir / f"{out_stem}.mp3"
 
     # History.db is the authoritative duplicate signal — a corrected artist
