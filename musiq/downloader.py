@@ -179,20 +179,34 @@ def _place_unique(part_path: Path, final_path: Path, base: Path) -> Path:
     """Move *part_path* to a free name without clobbering an existing file.
 
     ``os.replace`` overwrites silently, so a file that appeared after the
-    name was reserved would be destroyed. ``os.link`` creates the
-    destination only when it does not already exist (atomic on POSIX), which
-    turns that race into a ``FileExistsError`` we recover from by reserving
-    the next free ``(N)`` name. Returns the path actually written.
+    name was reserved would be destroyed. The destination name is instead
+    reserved atomically with ``O_CREAT | O_EXCL`` (which fails on an existing
+    file), then the finished part is ``os.replace``d over that placeholder.
+    This deliberately avoids ``os.link``: hard links aren't supported on
+    exFAT/FAT32 and some network mounts, where a fresh download would
+    otherwise fail. A collision moves on to the next ``(N)`` name; any other
+    OS error removes the placeholder and re-raises, leaving *part_path*
+    intact for the caller. Returns the path actually written.
     """
     while True:
         try:
-            os.link(part_path, final_path)
+            fd = os.open(final_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
         except FileExistsError:
             with _path_reservation_lock:
                 final_path = _unique_path(base, reserved=_reserved_paths)
                 _reserved_paths.add(str(final_path))
             continue
-        part_path.unlink()
+        try:
+            os.close(fd)
+            os.replace(part_path, final_path)
+        except OSError:
+            # The placeholder was created but the move failed; drop it so no
+            # zero-byte file is left behind and keep the finished part.
+            try:
+                os.unlink(final_path)
+            except OSError:
+                pass
+            raise
         return final_path
 
 
@@ -735,6 +749,7 @@ def process_track(
         shutil.rmtree(temp_dir, ignore_errors=True)
 
         with Timer() as ttag:
+            failure = ""
             try:
                 tag_file(
                     part_path,
@@ -748,21 +763,30 @@ def process_track(
                     artists=meta.get("artists") or None,
                     album_artist=_folder_artist(meta, artist),
                 )
-                if overwrite:
-                    # --force on this track's own file: replace it in place.
-                    os.replace(part_path, final_path)
-                else:
-                    # Freshly picked name: never clobber a file that appeared
-                    # at it since it was reserved.
-                    final_path = _place_unique(
-                        part_path, final_path, album_dir / f"{out_stem}.mp3"
-                    )
             except Exception as exc:
                 part_path.unlink(missing_ok=True)
-                console.print(
-                    f"[red]✖ {artist} — {title}: tagging failed "
-                    f"({_short_error(exc)})[/red]"
-                )
+                failure = f"tagging failed ({_short_error(exc)})"
+            if not failure:
+                try:
+                    if overwrite:
+                        # --force on this track's own file: replace it in place.
+                        os.replace(part_path, final_path)
+                    else:
+                        # Freshly picked name: never clobber a file that appeared
+                        # at it since it was reserved.
+                        final_path = _place_unique(
+                            part_path, final_path, album_dir / f"{out_stem}.mp3"
+                        )
+                except OSError as exc:
+                    # Placement failed (permissions, read-only fs, ...). The
+                    # finished download is kept so it can be recovered by
+                    # hand; report the real OS error, not a tagging failure.
+                    failure = (
+                        f"could not save file ({_short_error(exc)}) "
+                        f"— kept {part_path.name}"
+                    )
+            if failure:
+                console.print(f"[red]✖ {artist} — {title}: {failure}[/red]")
                 perf.t_tag_ms = ttag.elapsed_ms
                 total_timer.stop()
                 perf.t_total_ms = total_timer.elapsed_ms

@@ -142,6 +142,53 @@ class SameNameCollisionTest(unittest.TestCase):
         self.assertEqual(chosen.read_bytes(), b"second track")
         self.assertEqual(add.call_args.args[-1], str(chosen))
 
+    def test_download_lands_when_hardlinks_unavailable(self):
+        """Placement must not depend on os.link (exFAT/FAT32/network mounts).
+
+        ``os.link`` is unsupported on those filesystems; the download has to
+        land anyway. Patching it to fail proves the placement path no longer
+        relies on hard links.
+        """
+        downloader._reserved_paths.clear()
+        with mock.patch.object(
+            downloader.os, "link", side_effect=OSError("hardlinks not supported")
+        ):
+            result, add, _, _ = self._process("v2")
+
+        self.assertEqual(result["status"], "downloaded")
+        chosen = self.album / "Artist - Song (2).mp3"
+        self.assertEqual(chosen.read_bytes(), b"second track")
+        self.assertEqual(add.call_args.args[-1], str(chosen))
+
+    def test_placement_oserror_keeps_part_and_reports_real_error(self):
+        """A non-collision placement error keeps the finished part.
+
+        The download is complete by then, so it must not be deleted (or
+        reported as a tagging failure) just because the destination could not
+        be reserved.
+        """
+        import io
+
+        from rich.console import Console
+
+        downloader._reserved_paths.clear()
+        out = io.StringIO()
+        with (
+            mock.patch.object(downloader.console, "print",
+                              side_effect=lambda *a, **k: out.write(" ".join(map(str, a)))),
+            mock.patch.object(
+                downloader.os, "open", side_effect=PermissionError("read-only fs")
+            ),
+        ):
+            result, add, _, _ = self._process("v2")
+
+        self.assertEqual(result["status"], "failed")
+        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
+        self.assertTrue((self.album / "Artist - Song (2).mp3.part").is_file())
+        self.assertIn("could not save file", out.getvalue())
+        self.assertNotIn("tagging failed", out.getvalue())
+        self.assertFalse(add.called)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -95,7 +95,7 @@ class ParallelSameTitleReservationTest(unittest.TestCase):
         # Start with a clean reservation table.
         downloader._reserved_paths.clear()
 
-    def test_same_artist_title_workers_get_distinct_files(self):
+    def _run_two_workers(self):
         barrier = threading.Barrier(2)
         video_ids = itertools.count()
 
@@ -135,11 +135,12 @@ class ParallelSameTitleReservationTest(unittest.TestCase):
                 return_value=contextlib.nullcontext(),
             ),
         ):
-            results = downloader._parallel_process(
+            return downloader._parallel_process(
                 tracks, no_itunes=False, no_deezer=False, dry_run=False,
                 force=False, workers=2, verbose=False,
             )
 
+    def _assert_two_distinct_files(self, results):
         self.assertEqual([r["status"] for r in results], ["downloaded", "downloaded"])
         album = self.music / "Artist" / "Album"
         files = sorted(album.glob("Artist - Song*.mp3"))
@@ -149,6 +150,18 @@ class ParallelSameTitleReservationTest(unittest.TestCase):
             sorted(f.read_bytes() for f in files),
             [b"AUDIO-vid0", b"AUDIO-vid1"],
         )
+
+    def test_same_artist_title_workers_get_distinct_files(self):
+        self._assert_two_distinct_files(self._run_two_workers())
+
+    def test_same_artist_title_workers_survive_without_hardlinks(self):
+        """Concurrent same-name placement must not depend on os.link."""
+        with mock.patch.object(
+            downloader.os, "link", side_effect=OSError("hardlinks not supported")
+        ):
+            results = self._run_two_workers()
+
+        self._assert_two_distinct_files(results)
 
 
 if __name__ == "__main__":
