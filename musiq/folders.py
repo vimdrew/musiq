@@ -54,45 +54,14 @@ class FolderIssue:
     untagged: list[Path] = field(repr=False, default_factory=list)
 
 
-def _tag_text(tags, keys: tuple[str, ...]) -> str:
-    for key in keys:
-        try:
-            value = tags.get(key)
-        except Exception:
-            continue
-        if not value:
-            continue
-        if hasattr(value, "text"):
-            value = value.text
-        if isinstance(value, (list, tuple)):
-            value = value[0] if value else ""
-        text = str(value).strip()
-        if text:
-            return text
-    return ""
-
-
 def _read_id3_tags(filepath: Path) -> tuple[str, str]:
     """Read album and title tags from any mutagen-supported audio file."""
-    from mutagen import File as MutagenFile
+    from musiq.audiofiles import read_tags
 
-    try:
-        audio = MutagenFile(str(filepath))
-        if audio is not None and audio.tags is not None:
-            album = _tag_text(audio.tags, ("album", "TALB", "©alb", "ALBUM"))
-            title = _tag_text(audio.tags, ("title", "TIT2", "©nam", "TITLE"))
-            return album, title
-    except Exception:
-        pass
-
-    # Fallback for MP3s without decodable audio frames (e.g. test fixtures).
-    from mutagen.id3 import ID3
-
-    try:
-        tags = ID3(str(filepath))
-    except Exception:
+    tags = read_tags(filepath)
+    if not tags:
         return "", ""
-    return _tag_text(tags, ("TALB",)), _tag_text(tags, ("TIT2",))
+    return tags.get("album", ""), tags.get("title", "")
 
 
 def scan_library(music_dir: Path) -> list[FolderIssue]:

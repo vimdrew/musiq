@@ -1,12 +1,9 @@
 import io
-import logging
 from pathlib import Path
 
 import requests
 
 from musiq.display import console
-
-logging.getLogger("eyed3").setLevel(logging.CRITICAL)
 
 GENRE_MAP = {
     "Hip-Hop/Rap": "Hip-Hop",
@@ -44,11 +41,27 @@ def fetch_cover_image(cover_url: str) -> dict | None:
         return None
 
 
+def _load_id3(filepath: Path):
+    """Load an MP3's ID3 tag, creating an empty one when the file has none.
+
+    mutagen refuses to build a tag for a file with no ID3 header; musiq still
+    needs to tag such a file (a freshly downloaded MP3 before its first write,
+    or a bare-audio fixture), so an empty tag is returned in that case.
+    Returns None when the file cannot be opened at all.
+    """
+    from mutagen.id3 import ID3, ID3NoHeaderError
+
+    try:
+        return ID3(str(filepath))
+    except ID3NoHeaderError:
+        return ID3()
+    except OSError:
+        return None
+
+
 def _set_artist_frames(tag, artists) -> None:
     """Write TPE1 as a multi-value field (one frame, null-separated values)."""
-    from eyed3.id3 import frames
-
-    _write_text_frame(tag, frames.ARTIST_FID, artists)
+    _write_text_frame(tag, "TPE1", artists)
 
 
 def image_from_path(path: str | Path) -> dict | None:
@@ -102,42 +115,42 @@ def tag_file(
     album_artist: str | None = None,
     composer: str | None = None,
 ) -> None:
-    import eyed3
-    from eyed3.id3 import frames
+    from mutagen.id3 import APIC, TALB, TCON, TDRC, TIT2, TRCK
 
     try:
-        audio = eyed3.load(str(filepath))
-        if audio is None:
+        tag = _load_id3(filepath)
+        if tag is None:
             console.print(f"[yellow]⚠ Could not load {filepath} for tagging[/yellow]")
             return
-        if audio.tag is None:
-            audio.initTag()
 
-        audio.tag.title = title
-        _set_artist_frames(audio.tag, artists or artist)
-        _write_text_frame(audio.tag, frames.ALBUM_ARTIST_FID, album_artist or "")
-        audio.tag.album = album
-        audio.tag.track_num = track_number
-        _write_text_frame(audio.tag, frames.COMPOSER_FID, composer or "")
-        normalised = normalise_genre(genre) if genre else None
-        audio.tag.genre = normalised
+        tag.add(TIT2(encoding=3, text=title))
+        _set_artist_frames(tag, artists or artist)
+        _write_text_frame(tag, "TPE2", album_artist or "")
+        tag.add(TALB(encoding=3, text=album))
+        tag.add(TRCK(encoding=3, text=str(track_number)))
+        _write_text_frame(tag, "TCOM", composer or "")
+        normalised = normalise_genre(genre) if genre else ""
+        if normalised:
+            tag.add(TCON(encoding=3, text=normalised))
         if year:
             try:
-                audio.tag.recording_date = eyed3.core.Date(int(year))
-            except Exception:
+                int(year)
+                tag.add(TDRC(encoding=3, text=str(year)))
+            except (TypeError, ValueError):
                 pass
 
         if cover_url:
             img = fetch_cover_image(cover_url)
             if img:
-                audio.tag.images.set(
-                    img["picture_type"],
-                    img["image_data"],
-                    img["mime_type"],
-                    description=img.get("description", ""),
-                )
+                tag.add(APIC(
+                    encoding=3,
+                    mime=img["mime_type"],
+                    type=img["picture_type"],
+                    desc=img.get("description", ""),
+                    data=img["image_data"],
+                ))
 
-        audio.tag.save(encoding="utf-8")
+        tag.save(filepath)
     except Exception as exc:
         console.print(f"[yellow]⚠ Tagging warning: {exc}[/yellow]")
         raise
@@ -147,11 +160,11 @@ def _sanitize_tag_text(value: str) -> str:
     """Strip null bytes and other control characters from ID3-text-derived strings.
 
     ID3v2 text frames separate multiple values with a null byte, and some
-    taggers (e.g. iTunes) pack several artists into one TPE1 frame. eyeD3
-    surfaces that byte verbatim, which then mangles displays and crashes
-    readline-based prompts (click.prompt rejects null bytes). Stripping
-    control characters keeps tag-derived text safe to display and edit
-    anywhere else in the pipeline too.
+    taggers (e.g. iTunes) pack several artists into one TPE1 frame. Whatever
+    separator a file uses, a stray control character in tag-derived text would
+    mangle displays and crash readline-based prompts (click.prompt rejects
+    null bytes). Stripping control characters keeps tag-derived text safe to
+    display and edit anywhere else in the pipeline too.
     """
     return "".join(ch for ch in str(value or "") if ch >= " " and ch != "\x7f").strip()
 
@@ -176,18 +189,49 @@ def _split_tag_values(text: str) -> list[str]:
     return values
 
 
-def _frame_values(frame_list) -> list[str]:
-    """Flatten one or more ID3 text frames into a sanitized list of values.
+def _flatten(values) -> list[str]:
+    """Split each raw on-disk value into its individual sanitized names."""
+    out: list[str] = []
+    for value in values or []:
+        out.extend(_split_tag_values(value))
+    return out
 
-    Handles both layouts found in the wild: one frame per value (musiq's own
-    writer) and several null-separated values packed into a single frame
-    (iTunes and friends).
-    """
-    values: list[str] = []
-    for frame in frame_list or []:
-        if getattr(frame, "text", None):
-            values.extend(_split_tag_values(frame.text))
-    return values
+
+def read_id3_tags(filepath: Path) -> dict:
+    """Read all ID3 tags from an MP3 file and return them as a dict."""
+    from musiq.audiofiles import read_tags
+
+    core = read_tags(filepath)
+    if not core or not core.get("has_tags"):
+        return {}
+
+    artists = _flatten(core["artist_values"])
+    album_artists = _flatten(core["album_artist_values"])
+    composers = _flatten(core["composer_values"])
+    # True when the on-disk TPE1 still packs a collaboration into a single
+    # slash-separated literal (a flattened download). The read splits it for
+    # display, but the file itself needs a rewrite to register separate
+    # artists in players — retag uses this to force a repair write even when
+    # the proposed metadata is otherwise unchanged.
+    tags: dict = {
+        "title": _sanitize_tag_text(core["title"]),
+        "artist": ", ".join(artists),
+        "artists": artists,
+        "album_artist": ", ".join(album_artists),
+        "album": _sanitize_tag_text(core["album"]),
+        "track_num": core["track_num"],
+        "disc_num": core["disc_num"],
+        "genre": _sanitize_tag_text(core["genre"]),
+        "composer": ", ".join(composers),
+        "year": core["year"],
+        "images": core["images"],
+        "artist_repair": any("/" in (t or "") for t in core["artist_values"]),
+    }
+
+    if core.get("other_frames"):
+        tags["other_frames"] = core["other_frames"]
+
+    return tags
 
 
 def _split_multi_value(value) -> list[str]:
@@ -212,7 +256,7 @@ def _split_multi_value(value) -> list[str]:
     return out
 
 
-def _write_text_frame(tag, frame_id, values) -> None:
+def _write_text_frame(tag, frame_id: str, values) -> None:
     """Write a multi-value-capable text frame (TPE1/TPE2/TCOM).
 
     Stores the values null-separated inside a single frame — the same
@@ -220,67 +264,13 @@ def _write_text_frame(tag, frame_id, values) -> None:
     one NaviBeat already renders as separate artist chips. Removes the frame
     entirely when there are no values.
     """
-    tag.frame_set.pop(frame_id, None)
+    from mutagen.id3 import TCOM, TPE1, TPE2
+
+    classes = {"TPE1": TPE1, "TPE2": TPE2, "TCOM": TCOM}
+    tag.pop(frame_id, None)
     values = _split_multi_value(values)
     if values:
-        from eyed3.id3 import frames
-
-        tag.frame_set[frame_id] = frames.TextFrame(frame_id, "\x00".join(values))
-
-
-def read_id3_tags(filepath: Path) -> dict:
-    """Read all ID3 tags from an MP3 file and return them as a dict."""
-    import eyed3
-    from eyed3.id3 import frames
-
-    audio = eyed3.load(str(filepath))
-    if audio is None or audio.tag is None:
-        return {}
-
-    tag = audio.tag
-    artists = _frame_values(tag.frame_set.get(frames.ARTIST_FID))
-    album_artists = _frame_values(tag.frame_set.get(frames.ALBUM_ARTIST_FID))
-    composers = _frame_values(tag.frame_set.get(frames.COMPOSER_FID))
-    # True when the on-disk TPE1 still packs a collaboration into a single
-    # slash-separated literal (a flattened download). The read splits it for
-    # display, but the file itself needs a rewrite to register separate
-    # artists in players — retag uses this to force a repair write even when
-    # the proposed metadata is otherwise unchanged.
-    raw_artist_texts = [
-        f.text for f in (tag.frame_set.get(frames.ARTIST_FID) or []) if getattr(f, "text", None)
-    ]
-    tags: dict = {
-        "title": _sanitize_tag_text(tag.title),
-        "artist": ", ".join(artists),
-        "artists": artists,
-        "album_artist": ", ".join(album_artists),
-        "album": _sanitize_tag_text(tag.album),
-        "track_num": tag.track_num[0] if tag.track_num and tag.track_num[0] else 0,
-        "disc_num": tag.disc_num[0] if tag.disc_num and tag.disc_num[0] else 0,
-        "genre": _sanitize_tag_text(tag.genre.name if tag.genre else ""),
-        "composer": ", ".join(composers),
-        "year": "",
-        "images": [],
-        "artist_repair": any("/" in (t or "") for t in raw_artist_texts),
-    }
-
-    if tag.recording_date:
-        tags["year"] = str(tag.recording_date.year)
-
-    for img in tag.images:
-        tags["images"].append({
-            "description": img.description or "",
-            "image_data": img.image_data,
-            "mime_type": img.mime_type or "image/jpeg",
-            "picture_type": img.picture_type,
-        })
-
-    if hasattr(tag, "frame_set") and tag.frame_set:
-        for frame_id, frame_list in tag.frame_set.items():
-            if frame_id not in ("TIT2", "TPE1", "TPE2", "TALB", "TRCK", "TPOS", "TCON", "TDRC", "APIC"):
-                tags.setdefault("other_frames", []).append(frame_id)
-
-    return tags
+        tag.add(classes[frame_id](encoding=3, text=values))
 
 
 def rewrite_id3_tags(filepath: Path, tags: dict) -> None:
@@ -290,49 +280,48 @@ def rewrite_id3_tags(filepath: Path, tags: dict) -> None:
     embed (e.g. yt-dlp metadata) survives, then writes only the
     fields from *tags*.
     """
-    import eyed3
-    from eyed3.id3 import frames
+    from mutagen.id3 import APIC, TALB, TCON, TDRC, TIT2, TPOS, TRCK
 
     try:
-        audio = eyed3.load(str(filepath))
-        if audio is None:
+        tag = _load_id3(filepath)
+        if tag is None:
             console.print(f"[yellow]⚠ Could not load {filepath} for tagging[/yellow]")
             return
 
         # Wipe the tag completely — drop every frame so leftover
         # metadata from yt-dlp (or anything else) cannot linger.
-        if audio.tag is None:
-            audio.initTag()
-        if audio.tag.frame_set:
-            audio.tag.frame_set.clear()
+        tag.clear()
 
-        audio.tag.title = tags.get("title", "")
-        _set_artist_frames(audio.tag, tags.get("artists") or tags.get("artist", ""))
-        _write_text_frame(audio.tag, frames.ALBUM_ARTIST_FID, tags.get("album_artist", ""))
-        audio.tag.album = tags.get("album", "")
-        audio.tag.track_num = tags.get("track_num", 0)
+        tag.add(TIT2(encoding=3, text=tags.get("title", "")))
+        _set_artist_frames(tag, tags.get("artists") or tags.get("artist", ""))
+        _write_text_frame(tag, "TPE2", tags.get("album_artist", ""))
+        tag.add(TALB(encoding=3, text=tags.get("album", "")))
+        tag.add(TRCK(encoding=3, text=str(tags.get("track_num", 0))))
         disc_num = tags.get("disc_num", 0)
         if disc_num:
-            audio.tag.disc_num = disc_num
+            tag.add(TPOS(encoding=3, text=str(disc_num)))
         genre = tags.get("genre", "")
-        audio.tag.genre = genre if genre else None
-        _write_text_frame(audio.tag, frames.COMPOSER_FID, tags.get("composer", ""))
+        if genre:
+            tag.add(TCON(encoding=3, text=genre))
+        _write_text_frame(tag, "TCOM", tags.get("composer", ""))
         year = tags.get("year", "")
         if year:
             try:
-                audio.tag.recording_date = eyed3.core.Date(int(year))
-            except Exception:
+                int(year)
+                tag.add(TDRC(encoding=3, text=str(year)))
+            except (TypeError, ValueError):
                 pass
 
         for img in tags.get("images", []):
-            audio.tag.images.set(
-                img["picture_type"],
-                img["image_data"],
-                img["mime_type"],
-                description=img.get("description", ""),
-            )
+            tag.add(APIC(
+                encoding=3,
+                mime=img["mime_type"],
+                type=img["picture_type"],
+                desc=img.get("description", ""),
+                data=img["image_data"],
+            ))
 
-        audio.tag.save(encoding="utf-8")
+        tag.save(filepath)
     except Exception as exc:
         console.print(f"[yellow]⚠ Tag rewrite warning: {exc}[/yellow]")
         raise

@@ -2,7 +2,7 @@
 
 Download music from Spotify to high-quality MP3s — no API key required.
 
-Uses **yt-dlp** (YouTube Music) for audio, **eyeD3** for ID3 tagging, and
+Uses **yt-dlp** (YouTube Music) for audio, **mutagen** for ID3 tagging, and
 scrapes the **Spotify embed** + **iTunes Search API** for metadata.
 
 ## Requirements
@@ -162,7 +162,7 @@ musiq unplayed --out unplayed.txt
 2. **Fetch** iTunes Search API → genre, year, high-res artwork
 3. **Search** YouTube Music via `ytmusicapi` for best matching song → video ID
 4. **Download** video via yt-dlp → FFmpeg → MP3 320 kbps
-5. **Tag** with eyeD3: title, artist, album, track#, year, genre, composer + cover art
+5. **Tag** with mutagen: title, artist, album, track#, year, genre, composer + cover art
 6. **Save** to `~/Music/<Artist>/<Album>/<Artist - Title.mp3>` (track
    number is kept in the ID3 tag, not in the filename)
 7. **Record** in SQLite history + performance log
@@ -181,7 +181,7 @@ single/EP/compilation can't tag itself with a different album than the rest.
 5. **Check** history.db by video_id (authoritative dedupe), then file path
 6. **Download** + convert via yt-dlp → FFmpeg → MP3 320 kbps
 7. **Crop** cover art to square (Pillow) if needed
-8. **Tag** with eyeD3 and record in history
+8. **Tag** with mutagen and record in history
 
 ### Fallback chain
 
@@ -225,7 +225,7 @@ musiq/
 │   ├── ytmusic.py      # ytmusicapi wrapper for YT Music search
 │   ├── downloader.py   # yt-dlp wrapper + pipeline orchestrator
 │   ├── folders.py      # album-folder / tag mismatch scan + rename/merge (organize)
-│   ├── tagger.py       # eyeD3 ID3 + cover art writer
+│   ├── tagger.py       # mutagen ID3 + cover art writer
 │   ├── history.py      # SQLite history + perf_log
 │   ├── perf.py         # Timer + PerfRecord dataclass
 │   └── display.py      # rich tables, progress bars

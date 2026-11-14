@@ -22,8 +22,13 @@ _LOSSLESS_EXTS = {".flac", ".wav", ".aiff", ".aif", ".alac"}
 
 _TITLE_KEYS = ("title", "TIT2", "\xa9nam")
 _ARTIST_KEYS = ("artist", "TPE1", "\xa9ART")
+_ALBUM_ARTIST_KEYS = ("TPE2", "albumartist", "album artist", "aART")
 _ALBUM_KEYS = ("album", "TALB", "\xa9alb")
 _TRACK_KEYS = ("tracknumber", "TRCK", "trkn")
+_DISC_KEYS = ("TPOS", "discnumber", "disk")
+_GENRE_KEYS = ("TCON", "genre", "\xa9gen")
+_YEAR_KEYS = ("TDRC", "date", "year", "\xa9day")
+_COMPOSER_KEYS = ("TCOM", "composer", "\xa9wrt")
 _ISRC_KEYS = ("isrc", "----:com.apple.iTunes:ISRC")
 _MBID_KEYS = (
     "musicbrainz_trackid",
@@ -33,7 +38,13 @@ _MBID_KEYS = (
 # Keys whose mere presence means embedded cover art.
 _ART_KEYS = ("covr", "metadata_block_picture")
 
+# Frames a full read accounts for; everything else is surfaced as "other".
+_KNOWN_FRAMES = frozenset(
+    {"TIT2", "TPE1", "TPE2", "TALB", "TRCK", "TPOS", "TCON", "TDRC", "TCOM"}
+)
+
 _TRACK_NUM_RE = re.compile(r"\s*(\d+)")
+_YEAR_RE = re.compile(r"\d{4}")
 
 
 def _coerce_text(value) -> str:
@@ -71,10 +82,15 @@ def _tag_value(tags, keys) -> str:
     return ""
 
 
-def _tag_join(tags, keys) -> str:
-    """Like ``_tag_value`` but joins a multi-value frame with ", "."""
+def _raw_values(tags, keys) -> list[str]:
+    """Every value of the first present key, as the container stores it.
+
+    Format-split only: an ID3 text frame's null-separated values, an MP4
+    atom's list, or a Vorbis comment's list. No heuristic comma/slash
+    splitting here — that is a musiq repair concern applied by the caller.
+    """
     if tags is None:
-        return ""
+        return []
     for key in keys:
         try:
             value = tags.get(key)
@@ -85,14 +101,25 @@ def _tag_join(tags, keys) -> str:
         if hasattr(value, "text"):
             value = value.text
         if isinstance(value, (list, tuple)):
-            parts = [p for p in (_coerce_text(v) for v in value) if p]
-            if parts:
-                return ", ".join(parts)
+            out: list[str] = []
+            for item in value:
+                # MP4 ``trkn``/``disk`` are lists of (number, total) tuples.
+                if isinstance(item, (list, tuple)):
+                    item = item[0] if item else ""
+                text = _coerce_text(item)
+                if text:
+                    out.append(text)
+            if out:
+                return out
             continue
         text = _coerce_text(value)
         if text:
-            return text
-    return ""
+            return [text]
+    return []
+
+
+def _first(values: list[str]) -> str:
+    return values[0] if values else ""
 
 
 def _track_number(tags) -> int:
@@ -100,8 +127,20 @@ def _track_number(tags) -> int:
     return int(match.group(1)) if match else 0
 
 
-def _has_art(audio) -> bool:
-    tags = getattr(audio, "tags", None)
+def _disc_number(tags) -> int:
+    match = _TRACK_NUM_RE.match(_tag_value(tags, _DISC_KEYS))
+    return int(match.group(1)) if match else 0
+
+
+def _year(tags) -> str:
+    values = _raw_values(tags, _YEAR_KEYS)
+    if not values:
+        return ""
+    match = _YEAR_RE.search(values[0])
+    return match.group(0) if match else ""
+
+
+def _has_art(audio, tags) -> bool:
     if tags is not None:
         try:
             for key in tags.keys():
@@ -111,6 +150,60 @@ def _has_art(audio) -> bool:
         except Exception:
             pass
     return bool(getattr(audio, "pictures", None))
+
+
+def _read_images(audio, tags) -> list[dict]:
+    """Embedded cover art from an ID3 (APIC) or Vorbis (FLAC picture) tag."""
+    images: list[dict] = []
+    if tags is not None and hasattr(tags, "getall"):
+        try:
+            for frame in tags.getall("APIC"):
+                images.append({
+                    "description": getattr(frame, "desc", "") or "",
+                    "image_data": frame.data,
+                    "mime_type": getattr(frame, "mime", "") or "image/jpeg",
+                    "picture_type": int(getattr(frame, "type", 3)),
+                })
+        except Exception:
+            pass
+    for pic in getattr(audio, "pictures", None) or []:
+        images.append({
+            "description": getattr(pic, "desc", "") or "",
+            "image_data": pic.data,
+            "mime_type": getattr(pic, "mime", "") or "image/jpeg",
+            "picture_type": int(getattr(pic, "type", 3)),
+        })
+    return images
+
+
+def _other_frames(tags) -> list[str]:
+    """ID3 frame IDs a full read does not otherwise account for."""
+    if tags is None or not hasattr(tags, "getall"):
+        return []
+    try:
+        keys = list(tags.keys())
+    except Exception:
+        return []
+    return [
+        name
+        for key in keys
+        if not (name := str(key)).startswith("APIC") and name not in _KNOWN_FRAMES
+    ]
+
+
+def _read_id3_only(path: Path):
+    """The ID3 tag of an MP3 whose audio frames mutagen can't parse.
+
+    Some fixtures and truncated downloads are a bare ID3 tag with no (or
+    unreadable) MPEG frames; ``mutagen.File`` refuses them, but the tag is
+    still readable directly. Returns None when there is no ID3 tag.
+    """
+    from mutagen.id3 import ID3
+
+    try:
+        return ID3(str(path))
+    except Exception:
+        return None
 
 
 def _is_lossless(audio, path: Path) -> bool:
@@ -129,9 +222,8 @@ def _is_lossless(audio, path: Path) -> bool:
     return path.suffix.lower() in _LOSSLESS_EXTS
 
 
-def _identifiers(audio) -> tuple[str, str]:
+def _identifiers(tags) -> tuple[str, str]:
     """Return (isrc, musicbrainz recording id) from any supported container."""
-    tags = getattr(audio, "tags", None)
     isrc = _tag_value(tags, _ISRC_KEYS)
     mbid = _tag_value(tags, _MBID_KEYS)
     if tags is None:
@@ -161,6 +253,61 @@ def _identifiers(audio) -> tuple[str, str]:
     return isrc, mbid
 
 
+def read_tags(path: Path) -> dict:
+    """Read every logical tag field from any supported audio file.
+
+    The single mutagen-backed read shared by ``tagger.read_id3_tags``,
+    ``read_audio_tags`` and ``folders._read_id3_tags``. Multi-value fields
+    are returned raw (``artist_values``/``album_artist_values``/
+    ``composer_values``) so each caller can format them its own way; the
+    scalar fields are already format-normalised. Returns ``{}`` when the
+    file cannot be opened at all. ``has_tags`` is False when the file is
+    audio but carries no tag.
+    """
+    from mutagen import File as MutagenFile
+
+    audio = None
+    try:
+        audio = MutagenFile(str(path))
+    except Exception:
+        audio = None
+    tags = getattr(audio, "tags", None) if audio is not None else None
+    if tags is None:
+        # MP3s whose audio frames mutagen can't parse (tag-only fixtures,
+        # truncated downloads) still carry an ID3 tag worth reading.
+        id3 = _read_id3_only(path)
+        if id3 is not None:
+            tags = id3
+            audio = None
+    if audio is None and tags is None:
+        return {}
+
+    info = getattr(audio, "info", None)
+    raw_bitrate = getattr(info, "bitrate", 0) or 0
+    images = _read_images(audio, tags)
+    isrc, mbid = _identifiers(tags)
+    return {
+        "title": _coerce_text(_first(_raw_values(tags, _TITLE_KEYS))),
+        "album": _coerce_text(_first(_raw_values(tags, _ALBUM_KEYS))),
+        "genre": _coerce_text(_first(_raw_values(tags, _GENRE_KEYS))),
+        "year": _year(tags),
+        "track_num": _track_number(tags),
+        "disc_num": _disc_number(tags),
+        "artist_values": _raw_values(tags, _ARTIST_KEYS),
+        "album_artist_values": _raw_values(tags, _ALBUM_ARTIST_KEYS),
+        "composer_values": _raw_values(tags, _COMPOSER_KEYS),
+        "images": images,
+        "has_art": bool(images) or _has_art(audio, tags),
+        "lossless": _is_lossless(audio, path) if audio is not None else False,
+        "duration_sec": float(getattr(info, "length", 0.0) or 0.0) if info else 0.0,
+        "bitrate_kbps": float(raw_bitrate) / 1000.0 if raw_bitrate else 0.0,
+        "isrc": isrc,
+        "mbid": mbid,
+        "has_tags": tags is not None,
+        "other_frames": _other_frames(tags),
+    }
+
+
 def read_audio_tags(path: Path) -> dict:
     """Read the common fields from any supported audio file.
 
@@ -169,30 +316,20 @@ def read_audio_tags(path: Path) -> dict:
     (float) and ``isrc``/``mbid`` (str). Missing fields are empty/zero; an
     unreadable or unsupported file yields an empty dict.
     """
-    from mutagen import File as MutagenFile
-
-    try:
-        audio = MutagenFile(str(path))
-    except Exception:
+    core = read_tags(path)
+    if not core:
         return {}
-    if audio is None:
-        return {}
-
-    tags = getattr(audio, "tags", None)
-    info = getattr(audio, "info", None)
-    raw_bitrate = getattr(info, "bitrate", 0) or 0
-    isrc, mbid = _identifiers(audio)
     return {
-        "title": _tag_value(tags, _TITLE_KEYS),
-        "artist": _tag_join(tags, _ARTIST_KEYS),
-        "album": _tag_value(tags, _ALBUM_KEYS),
-        "track_num": _track_number(tags),
-        "has_art": _has_art(audio),
-        "lossless": _is_lossless(audio, path),
-        "duration_sec": float(getattr(info, "length", 0.0) or 0.0),
-        "bitrate_kbps": float(raw_bitrate) / 1000.0 if raw_bitrate else 0.0,
-        "isrc": isrc,
-        "mbid": mbid,
+        "title": core["title"],
+        "artist": ", ".join(core["artist_values"]),
+        "album": core["album"],
+        "track_num": core["track_num"],
+        "has_art": core["has_art"],
+        "lossless": core["lossless"],
+        "duration_sec": core["duration_sec"],
+        "bitrate_kbps": core["bitrate_kbps"],
+        "isrc": core["isrc"],
+        "mbid": core["mbid"],
     }
 
 
