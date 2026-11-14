@@ -127,6 +127,29 @@ class PruneHistoryTest(unittest.TestCase):
         self.assertEqual(result["missing"], [])
         self.assertEqual(history.get_file_path("id1"), str(actual))
 
+    def test_apply_deletes_rows_with_null_or_empty_path(self):
+        # A row with a NULL/empty file_path can never be matched by a
+        # path-based delete, so --apply must remove it by rowid instead.
+        history.add_download("id-null", "Gone", "Artist", "Album", None)
+        history.add_download("id-empty", "Gone", "Artist", "Album", "")
+
+        result = prune_history(self.music, apply=True)
+
+        self.assertEqual(
+            sorted(result["missing"]),
+            sorted([("id-null", ""), ("id-empty", "")]),
+        )
+        self.assertIsNone(history.get_file_path("id-null"))
+        self.assertIsNone(history.get_file_path("id-empty"))
+
+    def test_dry_run_keeps_row_with_no_recorded_path(self):
+        history.add_download("id-null", "Gone", "Artist", "Album", None)
+
+        result = prune_history(self.music, apply=False)
+
+        self.assertEqual(result["missing"], [("id-null", "")])
+        self.assertIsNotNone(history.get_download("id-null"))
+
     def test_existing_rows_are_left_alone(self):
         present = self._touch("Artist/Album/Artist - Song.mp3")
         history.add_download("id1", "Song", "Artist", "Album", str(present))
@@ -179,6 +202,15 @@ class HistoryPruneCommandTest(unittest.TestCase):
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertIn("Pruned", self.out.getvalue())
         self.assertIsNone(history.get_file_path("id1"))
+
+    def test_prune_apply_deletes_row_with_no_recorded_path(self):
+        history.add_download("id-null", "Gone", "Artist", "Album", None)
+
+        result = CliRunner().invoke(cli.cli, ["history", "--prune", "--apply"])
+
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("(no path recorded)", self.out.getvalue())
+        self.assertIsNone(history.get_file_path("id-null"))
 
     def test_prune_apply_reports_ambiguous_and_keeps_row(self):
         (self.music / "Artist" / "Album").mkdir(parents=True)

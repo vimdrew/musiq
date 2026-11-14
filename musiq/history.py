@@ -144,6 +144,22 @@ def get_all_downloads():
     return rows
 
 
+def _get_all_downloads_with_rowid():
+    """Like ``get_all_downloads`` but prefixes each row with its SQLite rowid.
+
+    ``prune_history`` needs a stable per-row handle to delete a row even when
+    its ``file_path`` is NULL/empty (which path-based deletion can't match).
+    """
+    conn = get_conn()
+    cur = conn.execute(
+        "SELECT rowid, spotify_id, title, artist, album, file_path, downloaded_at "
+        "FROM downloads ORDER BY downloaded_at DESC"
+    )
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+
 def update_file_path(old_path: str, new_path: str) -> int:
     """Repoint history rows from old_path to new_path, returning rows changed.
 
@@ -166,6 +182,20 @@ def remove_download_by_path(file_path: str) -> int:
     with _lock:
         conn = get_conn()
         cur = conn.execute("DELETE FROM downloads WHERE file_path = ?", (file_path,))
+        conn.commit()
+        conn.close()
+    return cur.rowcount
+
+
+def remove_download_by_rowid(rowid: int) -> int:
+    """Delete a history row by its SQLite rowid, returning rows deleted.
+
+    Unlike ``remove_download_by_path`` this works for rows whose ``file_path``
+    is NULL/empty, which is why ``prune_history`` deletes by rowid.
+    """
+    with _lock:
+        conn = get_conn()
+        cur = conn.execute("DELETE FROM downloads WHERE rowid = ?", (rowid,))
         conn.commit()
         conn.close()
     return cur.rowcount
@@ -224,7 +254,7 @@ def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
     ``missing`` is a list of ``(spotify_id, file_path)`` and ``ambiguous``
     is a list of ``(spotify_id, file_path, candidate_paths)``.
     """
-    rows = get_all_downloads()
+    rows = _get_all_downloads_with_rowid()
 
     by_name: dict[str, list[Path]] = {}
     if music_dir.is_dir():
@@ -234,10 +264,12 @@ def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
 
     repointed: list[tuple[str, str, str]] = []
     missing: list[tuple[str, str]] = []
+    missing_rowids: list[int] = []
     ambiguous: list[tuple[str, str, list[str]]] = []
-    for sid, _title, _artist, _album, fp, _ts in rows:
+    for rowid, sid, _title, _artist, _album, fp, _ts in rows:
         if not fp:
             missing.append((sid, fp or ""))
+            missing_rowids.append(rowid)
             continue
         path = Path(fp)
         if path.exists():
@@ -249,12 +281,15 @@ def prune_history(music_dir: Path, *, apply: bool = False) -> dict:
             ambiguous.append((sid, fp, [str(c) for c in candidates]))
         else:
             missing.append((sid, fp))
+            missing_rowids.append(rowid)
 
     if apply:
         for _sid, old, new in repointed:
             update_file_path(old, new)
-        for _sid, fp in missing:
-            remove_download_by_path(fp)
+        # Delete by rowid, not path: a row whose file_path is NULL/empty can
+        # never be matched by a path-based DELETE.
+        for rowid in missing_rowids:
+            remove_download_by_rowid(rowid)
         # Ambiguous rows are deliberately left untouched: 2+ same-name files
         # under the artist folder mean we cannot tell which one is this row.
 
