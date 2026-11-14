@@ -66,10 +66,10 @@ batches dedupe the per-album lookup and space requests to stay under Deezer's
 rate limit.
 
 MusicBrainz (also used by `musiq retag`) needs no key — a polite
-User-Agent is enough. It resolves recordings by artist MBID + title instead
-of string matching, so it's the source used to disambiguate album/year when
-an artist/title is catalog-heavy (live sets, remixes, compilations all pull
-up alongside the studio version). It only proposes data when it finds a
+User-Agent is enough. It looks recordings up by artist + title and picks the
+best release, so it's the source used to disambiguate album/year when an
+artist/title is catalog-heavy (live sets, remixes, compilations all pull up
+alongside the studio version). It only proposes data when it finds a
 confident match: a release-group matching your current album tag, else a
 clean `Album` release-group (no Live/Compilation/Remix secondary types),
 earliest release first. Genre is left to iTunes unless MusicBrainz itself
@@ -143,6 +143,17 @@ musiq history
 
 # Clear history
 musiq history --clear
+
+# Drop history rows whose file no longer exists (dry-run by default;
+# re-run with --apply to write the changes)
+musiq history --prune
+musiq history --prune --apply
+
+# Scan the library for duplicate tracks and remove extras
+musiq duplicates
+
+# Remove stale .part files left behind by interrupted downloads
+musiq clean-parts
 
 # Show performance stats
 musiq stats
@@ -222,11 +233,18 @@ musiq/
 │   ├── deezer.py       # Deezer public API client (download + retag: album/genre/year)
 │   ├── lastfm.py       # Last.fm API client (retag metadata source)
 │   ├── musicbrainz.py  # MusicBrainz client (confirm_metadata + retag recording lookup)
+│   ├── youtube.py      # yt-dlp extractor args + best-audio search
 │   ├── ytmusic.py      # ytmusicapi wrapper for YT Music search
 │   ├── downloader.py   # yt-dlp wrapper + pipeline orchestrator
-│   ├── folders.py      # album-folder / tag mismatch scan + rename/merge (organize)
+│   ├── importer.py     # YouTube URL import pipeline
+│   ├── audiofiles.py   # format-agnostic tag reads + single library walk
 │   ├── tagger.py       # mutagen ID3 + cover art writer
+│   ├── folders.py      # album-folder / tag mismatch scan + rename/merge (organize)
+│   ├── duplicates.py   # duplicate-track scan + removal
+│   ├── parts.py        # stale .part file cleanup
+│   ├── navidrome.py    # Navidrome API client (playlists, unplayed)
 │   ├── history.py      # SQLite history + perf_log
+│   ├── utils.py        # shared helpers (track-prefix strip, artist match)
 │   ├── perf.py         # Timer + PerfRecord dataclass
 │   └── display.py      # rich tables, progress bars
 ├── .env.example        # template — copy to .env and set MUSIC_DIR
