@@ -563,6 +563,21 @@ def _find_tracks(music_dir: Path, query: str) -> list[Path]:
     return hits
 
 
+def _song_label(music_dir: Path, path: Path) -> str:
+    """Title to show in the selection table.
+
+    Prefer the file's title tag — it is authoritative and can differ from the
+    filename. Fall back to the cleaned-up stem (track prefix stripped) only
+    when the file carries no title.
+    """
+    tags = read_id3_tags(path)
+    title = (tags.get("title") or "").strip()
+    if title:
+        return title
+    _, _, song = _track_parts(music_dir, path)
+    return song
+
+
 def _select_track(music_dir: Path, query: str) -> Path | None:
     """Find the track for a query; single hits skip straight to the caller."""
     console.print(f"[bold]Searching library for:[/bold] {query}")
@@ -578,8 +593,8 @@ def _select_track(music_dir: Path, query: str) -> Path | None:
         table.add_column("Album", style="white")
         table.add_column("Song", style="cyan")
         for i, p in enumerate(hits[:10], 1):
-            artist, album, song = _track_parts(music_dir, p)
-            table.add_row(str(i), artist, album, song)
+            artist, album, _song = _track_parts(music_dir, p)
+            table.add_row(str(i), artist, album, _song_label(music_dir, p))
         console.print(table)
 
         choice = click.prompt(
