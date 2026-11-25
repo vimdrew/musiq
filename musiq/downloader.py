@@ -138,10 +138,10 @@ def _unique_path(base: Path, *, reserved: set[str] | None = None) -> Path:
 
 
 # Output-path reservation for parallel downloads. Two workers on the same
-# artist+title would both see "<stem>.mp3" missing and both pick it; the
+# artist+title would both see "<stem>.flac" missing and both pick it; the
 # lock makes the exists-check + ``_unique_path`` + reserve one atomic step,
 # and the set lets the next worker see a name already spoken for and move
-# on to "<stem> (2).mp3". The download and tagging stay outside the lock,
+# on to "<stem> (2).flac". The download and tagging stay outside the lock,
 # so ``--workers`` keeps its parallelism.
 _path_reservation_lock = threading.Lock()
 _reserved_paths: set[str] = set()
@@ -153,13 +153,13 @@ def _claim_output_path(
     """Atomically pick a free output path and reserve it.
 
     Returns ``(path, skip, overwrite)``. ``skip`` is True when this exact
-    track already owns ``<stem>.mp3`` and ``force`` is off — the caller then
+    track already owns ``<stem>.flac`` and ``force`` is off — the caller then
     drops the download instead of overwriting it. ``overwrite`` is True when
     ``force`` deliberately targets that same existing file in place; every
     other returned path is freshly picked and must not clobber anything.
     """
     with _path_reservation_lock:
-        base = album_dir / f"{out_stem}.mp3"
+        base = album_dir / f"{out_stem}.flac"
         overwrite = False
         if base.exists():
             same_track = bool(track_id) and get_file_path(track_id) == str(base)
@@ -414,10 +414,12 @@ def _enrich_album_batch(tracks: list[dict], *, no_itunes: bool = False, no_deeze
 
 
 def _build_ydl_opts(temp_dir: Path) -> dict:
-    """Build the shared yt-dlp options for MP3 conversion (320 kbps).
+    """Build the shared yt-dlp options for FLAC (lossless) conversion.
 
-    Applies whatever cookie configuration the user has opted into, so
-    age-restricted downloads behave the same across every command.
+    ``preferredquality`` is deliberately absent: it maps to FFmpeg's lossy
+    ``-q:a`` and has no meaning for FLAC. Applies whatever cookie
+    configuration the user has opted into, so age-restricted downloads
+    behave the same across every command.
     """
     opts = {
         "format": "bestaudio/best",
@@ -425,8 +427,7 @@ def _build_ydl_opts(temp_dir: Path) -> dict:
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "320",
+                "preferredcodec": "flac",
             }
         ],
         "quiet": True,
@@ -582,7 +583,9 @@ def _do_download(
             t_dl.stop()
             perf.t_download_ms = t_dl.elapsed_ms
             perf.filesize_kb = filesize_kb
-            perf.bitrate_kbps = 320
+            # FLAC is variable-bitrate; record the observed average instead
+            # of the old hardcoded 320 kbps MP3 figure.
+            perf.bitrate_kbps = int(filesize_kb * 8 / duration_sec) if duration_sec else 0
             progress.remove_task(task)
             size = filesize_kb * 1024
             elapsed_s = t_dl.elapsed_ms / 1000
@@ -726,10 +729,10 @@ def process_track(
 
         album_dir = music_dir() / sanitize(_folder_artist(meta, artist)) / sanitize(album)
         album_dir.mkdir(parents=True, exist_ok=True)
-        # Track number lives in the ID3 TRCK tag only — filenames stay
-        # "<Artist> - <Title>.mp3" so the library isn't ordered by name.
+        # Track number lives in the tag only — filenames stay
+        # "<Artist> - <Title>.flac" so the library isn't ordered by name.
         # The name uses the primary artist (the same one the folder uses);
-        # the full artist list still goes into TPE1.
+        # the full artist list still goes into the artist tag.
         out_stem = f"{sanitize(primary_artist(artist))} - {sanitize(title)}"
         final_path, skip_existing, overwrite = _claim_output_path(
             album_dir, out_stem, track_id=track_id, force=force
@@ -777,7 +780,7 @@ def process_track(
                         # Freshly picked name: never clobber a file that appeared
                         # at it since it was reserved.
                         final_path = _place_unique(
-                            part_path, final_path, album_dir / f"{out_stem}.mp3"
+                            part_path, final_path, album_dir / f"{out_stem}.flac"
                         )
                 except OSError as exc:
                     # Placement failed (permissions, read-only fs, ...). The
@@ -819,17 +822,17 @@ def _ytm_download(query: str, ydl_opts: dict) -> Path:
         filename = ydl.prepare_filename(entry)
         path = Path(filename)
         # prepare_filename returns pre-post-processor path (e.g. .webm).
-        # After FFmpegExtractAudio, the .mp3 is the real output.
+        # After FFmpegExtractAudio, the .flac is the real output.
         audio_exts = {".webm", ".m4a", ".opus", ".ogg", ".aac", ".wav", ".flac"}
         if path.suffix in audio_exts:
-            return path.with_suffix(".mp3")
-        # Fallback: glob .mp3s in the temp dir.
+            return path.with_suffix(".flac")
+        # Fallback: glob .flacs in the temp dir.
         # Assumes temp_dir is freshly created (mkdtemp above) so no stale files match.
         temp_dir = path.parent
-        mp3_files = sorted(temp_dir.glob("*.mp3"))
-        if mp3_files:
-            return mp3_files[0]
-        return path.with_suffix(".mp3")
+        flac_files = sorted(temp_dir.glob("*.flac"))
+        if flac_files:
+            return flac_files[0]
+        return path.with_suffix(".flac")
 
 
 def download_tracks(

@@ -16,14 +16,14 @@ class SameNameCollisionTest(unittest.TestCase):
         self.music = self.tmp / "Music"
         self.album = self.music / "Artist" / "Album"
         self.album.mkdir(parents=True)
-        self.existing = self.album / "Artist - Song.mp3"
+        self.existing = self.album / "Artist - Song.flac"
         self.existing.write_bytes(b"first track")
 
     def _process(self, video_id, *, force=False, temp_dir=None, tag_error=None):
         if temp_dir is None:
             temp_dir = self.tmp / f"temp-{video_id}"
         temp_dir.mkdir(parents=True, exist_ok=True)
-        downloaded = temp_dir / "download.mp3"
+        downloaded = temp_dir / "download.flac"
         downloaded.write_bytes(b"second track")
         meta = {
             "id": video_id,
@@ -63,9 +63,9 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "downloaded")
         self.assertEqual(self.existing.read_bytes(), b"first track")
-        self.assertTrue((self.album / "Artist - Song (2).mp3").is_file())
+        self.assertTrue((self.album / "Artist - Song (2).flac").is_file())
         self.assertEqual(
-            add.call_args.args[-1], str(self.album / "Artist - Song (2).mp3")
+            add.call_args.args[-1], str(self.album / "Artist - Song (2).flac")
         )
 
     def test_force_still_never_overwrites_a_different_track(self):
@@ -73,9 +73,9 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "downloaded")
         self.assertEqual(self.existing.read_bytes(), b"first track")
-        self.assertTrue((self.album / "Artist - Song (2).mp3").is_file())
+        self.assertTrue((self.album / "Artist - Song (2).flac").is_file())
         self.assertEqual(
-            add.call_args.args[-1], str(self.album / "Artist - Song (2).mp3")
+            add.call_args.args[-1], str(self.album / "Artist - Song (2).flac")
         )
 
     def test_same_video_id_skips_without_overwriting(self):
@@ -84,7 +84,7 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "skipped")
         self.assertEqual(self.existing.read_bytes(), b"first track")
-        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
+        self.assertFalse((self.album / "Artist - Song (2).flac").exists())
         self.assertFalse(temp_dir.exists())
         self.assertFalse(add.called)
         self.assertEqual(perf.call_args.args[0].status, "skipped")
@@ -94,7 +94,7 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "downloaded")
         self.assertEqual(self.existing.read_bytes(), b"second track")
-        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
+        self.assertFalse((self.album / "Artist - Song (2).flac").exists())
 
     def test_tag_failure_keeps_existing_file_and_removes_part(self):
         result, add, _, _ = self._process(
@@ -103,7 +103,7 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "failed")
         self.assertEqual(self.existing.read_bytes(), b"first track")
-        self.assertFalse((self.album / "Artist - Song.mp3.part").exists())
+        self.assertFalse((self.album / "Artist - Song.flac.part").exists())
         self.assertFalse(add.called)
 
     def test_tag_failure_leaves_no_new_destination(self):
@@ -112,8 +112,8 @@ class SameNameCollisionTest(unittest.TestCase):
         )
 
         self.assertEqual(result["status"], "failed")
-        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
-        self.assertFalse((self.album / "Artist - Song (2).mp3.part").exists())
+        self.assertFalse((self.album / "Artist - Song (2).flac").exists())
+        self.assertFalse((self.album / "Artist - Song (2).flac.part").exists())
         self.assertTrue(self.existing.is_file())
         self.assertFalse(add.called)
 
@@ -125,12 +125,12 @@ class SameNameCollisionTest(unittest.TestCase):
         "(3)" instead of clobbering it.
         """
         downloader._reserved_paths.clear()
-        late = self.album / "Artist - Song (2).mp3"
+        late = self.album / "Artist - Song (2).flac"
         real_copy2 = shutil.copy2
 
         def copy_and_sneak(src, dst, *args, **kwargs):
             real_copy2(src, dst, *args, **kwargs)
-            if Path(dst).name.endswith(".mp3.part"):
+            if Path(dst).name.endswith(".flac.part"):
                 late.write_bytes(b"late arrival")
 
         with mock.patch.object(downloader.shutil, "copy2", side_effect=copy_and_sneak):
@@ -138,7 +138,7 @@ class SameNameCollisionTest(unittest.TestCase):
 
         self.assertEqual(result["status"], "downloaded")
         self.assertEqual(late.read_bytes(), b"late arrival")
-        chosen = self.album / "Artist - Song (3).mp3"
+        chosen = self.album / "Artist - Song (3).flac"
         self.assertEqual(chosen.read_bytes(), b"second track")
         self.assertEqual(add.call_args.args[-1], str(chosen))
 
@@ -156,7 +156,7 @@ class SameNameCollisionTest(unittest.TestCase):
             result, add, _, _ = self._process("v2")
 
         self.assertEqual(result["status"], "downloaded")
-        chosen = self.album / "Artist - Song (2).mp3"
+        chosen = self.album / "Artist - Song (2).flac"
         self.assertEqual(chosen.read_bytes(), b"second track")
         self.assertEqual(add.call_args.args[-1], str(chosen))
 
@@ -183,8 +183,8 @@ class SameNameCollisionTest(unittest.TestCase):
             result, add, _, _ = self._process("v2")
 
         self.assertEqual(result["status"], "failed")
-        self.assertFalse((self.album / "Artist - Song (2).mp3").exists())
-        self.assertTrue((self.album / "Artist - Song (2).mp3.part").is_file())
+        self.assertFalse((self.album / "Artist - Song (2).flac").exists())
+        self.assertTrue((self.album / "Artist - Song (2).flac.part").is_file())
         self.assertIn("could not save file", out.getvalue())
         self.assertNotIn("tagging failed", out.getvalue())
         self.assertFalse(add.called)

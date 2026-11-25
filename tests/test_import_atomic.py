@@ -17,7 +17,7 @@ class ImportAtomicWriteTest(unittest.TestCase):
         self.music.mkdir()
         self.temp_dir = self.tmp / "download"
         self.temp_dir.mkdir()
-        self.downloaded = self.temp_dir / "source.mp3"
+        self.downloaded = self.temp_dir / "source.flac"
         self.downloaded.write_bytes(b"new audio")
         self.meta = {
             "title": "Song",
@@ -33,7 +33,7 @@ class ImportAtomicWriteTest(unittest.TestCase):
         }
 
     def test_tag_failure_leaves_no_destination_or_part_file(self):
-        destination = self.music / "Artist" / "Album" / "Artist - Song.mp3"
+        destination = self.music / "Artist" / "Album" / "Artist - Song.flac"
 
         with (
             mock.patch.object(importer, "music_dir", return_value=self.music),

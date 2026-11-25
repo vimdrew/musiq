@@ -228,11 +228,11 @@ def import_youtube(url: str) -> dict:
 
     # ── Destination resolution (no download needed) ──────────────
     album_dir = music_dir() / sanitize(primary_artist(album_artist)) / sanitize(album)
-    # Track number is written to the ID3 tag only, never to the filename.
+    # Track number is written to the tag only, never to the filename.
     # The name uses the primary artist (the same one the folder uses); the
-    # full artist list still goes into TPE1.
+    # full artist list still goes into the artist tag.
     out_stem = f"{sanitize(primary_artist(artist))} - {sanitize(title)}"
-    final_path = album_dir / f"{out_stem}.mp3"
+    final_path = album_dir / f"{out_stem}.flac"
 
     # History.db is the authoritative duplicate signal — a corrected artist
     # name changes the file path but the video is still the same import.
@@ -276,7 +276,8 @@ def import_youtube(url: str) -> dict:
                 t_dl.stop()
                 perf.t_download_ms = t_dl.elapsed_ms
                 perf.filesize_kb = int(downloaded.stat().st_size / 1024)
-                perf.bitrate_kbps = 320
+                # FLAC is variable-bitrate and no duration is available here;
+                # leave bitrate_kbps at its default rather than claim 320.
 
             part_path = final_path.with_name(f"{final_path.name}.part")
             shutil.copy2(str(downloaded), str(part_path))
