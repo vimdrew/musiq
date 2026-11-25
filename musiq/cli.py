@@ -653,8 +653,8 @@ def fix(query: tuple[str, ...]):
     url = click.prompt("YouTube URL")
     console.print(f"[bold]Replacing audio for:[/bold] {filepath}")
 
-    if filepath.suffix.lower() not in (".mp3", ".flac"):
-        console.print(f"[red]✖ Unsupported file type: {filepath}[/red]")
+    if filepath.suffix.lower() != ".mp3":
+        console.print(f"[red]✖ Not an MP3 file: {filepath}[/red]")
         raise SystemExit(1)
 
     console.print(f"[bold]Reading tags from:[/bold] {filepath}")

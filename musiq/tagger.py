@@ -102,52 +102,6 @@ def crop_to_square(image_data: bytes) -> bytes:
     return out.getvalue()
 
 
-def _audio_suffix(filepath: Path) -> str:
-    """Container suffix, ignoring a trailing ``.part`` from an in-flight write."""
-    name = filepath.name
-    if name.endswith(".part"):
-        name = name[: -len(".part")]
-    return Path(name).suffix.lower()
-
-
-def _year_value(year) -> list[str]:
-    """Vorbis DATE only for a parseable year (mirrors the ID3 TDRC guard)."""
-    if not year:
-        return []
-    try:
-        int(year)
-    except (TypeError, ValueError):
-        return []
-    return [str(year)]
-
-
-def _write_flac_tags(filepath: Path, fields: dict[str, list[str]], images: list[dict]) -> None:
-    """Replace a FLAC file's Vorbis comments and embedded pictures.
-
-    FLAC cannot hold ID3 frames; the same logical tags live in Vorbis
-    comments (lower-case keys, one value per artist) plus picture blocks.
-    The read side is already format-agnostic (``audiofiles.read_tags``).
-    """
-    from mutagen.flac import FLAC, Picture
-
-    tag = FLAC(str(filepath))
-    for key in list(tag.keys()):
-        del tag[key]
-    tag.clear_pictures()
-    for key, values in fields.items():
-        cleaned = [str(v) for v in (values or []) if v not in ("", None)]
-        if cleaned:
-            tag[key] = cleaned
-    for img in images or []:
-        pic = Picture()
-        pic.type = int(img.get("picture_type", 3))
-        pic.mime = img.get("mime_type") or "image/jpeg"
-        pic.desc = img.get("description") or ""
-        pic.data = img["image_data"]
-        tag.add_picture(pic)
-    tag.save()
-
-
 def tag_file(
     filepath: Path,
     title: str,
@@ -164,23 +118,6 @@ def tag_file(
     from mutagen.id3 import APIC, TALB, TCON, TDRC, TIT2, TRCK
 
     try:
-        if _audio_suffix(filepath) == ".flac":
-            img = fetch_cover_image(cover_url) if cover_url else None
-            _write_flac_tags(
-                filepath,
-                {
-                    "title": [_sanitize_tag_text(title)],
-                    "artist": _split_multi_value(artists or artist),
-                    "albumartist": _split_multi_value(album_artist or ""),
-                    "album": [_sanitize_tag_text(album)],
-                    "tracknumber": [str(track_number)],
-                    "genre": [normalise_genre(genre)] if genre else [],
-                    "date": _year_value(year),
-                },
-                [img] if img else [],
-            )
-            return
-
         tag = _load_id3(filepath)
         if tag is None:
             console.print(f"[yellow]⚠ Could not load {filepath} for tagging[/yellow]")
@@ -346,26 +283,6 @@ def rewrite_id3_tags(filepath: Path, tags: dict) -> None:
     from mutagen.id3 import APIC, TALB, TCON, TDRC, TIT2, TPOS, TRCK
 
     try:
-        if _audio_suffix(filepath) == ".flac":
-            _write_flac_tags(
-                filepath,
-                {
-                    "title": [_sanitize_tag_text(tags.get("title", ""))],
-                    "artist": _split_multi_value(
-                        tags.get("artists") or tags.get("artist", "")
-                    ),
-                    "albumartist": _split_multi_value(tags.get("album_artist", "")),
-                    "album": [_sanitize_tag_text(tags.get("album", ""))],
-                    "tracknumber": [str(tags.get("track_num", 0))],
-                    "discnumber": [str(tags["disc_num"])] if tags.get("disc_num") else [],
-                    "genre": [tags["genre"]] if tags.get("genre") else [],
-                    "date": _year_value(tags.get("year", "")),
-                    "composer": _split_multi_value(tags.get("composer", "")),
-                },
-                tags.get("images", []),
-            )
-            return
-
         tag = _load_id3(filepath)
         if tag is None:
             console.print(f"[yellow]⚠ Could not load {filepath} for tagging[/yellow]")

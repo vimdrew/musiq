@@ -44,7 +44,7 @@ class ParallelProcessOrderTest(unittest.TestCase):
         def fake_process(track, **_kwargs):
             # Concurrent history writes from every worker thread.
             history.add_download(
-                track["id"], track["title"], "A", "Alb", f"/x/{track['id']}.flac"
+                track["id"], track["title"], "A", "Alb", f"/x/{track['id']}.mp3"
             )
             history.insert_perf(
                 PerfRecord(
@@ -107,7 +107,7 @@ class ParallelSameTitleReservationTest(unittest.TestCase):
             # so they race on the final-path decision.
             barrier.wait(timeout=5)
             vid = dl_url.rsplit("=", 1)[-1]
-            p = Path(tempfile.mkdtemp(prefix="musiq_dl_")) / f"{vid}.flac"
+            p = Path(tempfile.mkdtemp(prefix="musiq_dl_")) / f"{vid}.mp3"
             p.write_bytes(f"AUDIO-{vid}".encode())
             self.addCleanup(shutil.rmtree, p.parent, ignore_errors=True)
             return p, 1
@@ -143,7 +143,7 @@ class ParallelSameTitleReservationTest(unittest.TestCase):
     def _assert_two_distinct_files(self, results):
         self.assertEqual([r["status"] for r in results], ["downloaded", "downloaded"])
         album = self.music / "Artist" / "Album"
-        files = sorted(album.glob("Artist - Song*.flac"))
+        files = sorted(album.glob("Artist - Song*.mp3"))
         self.assertEqual(len(files), 2)
         # Both files hold their own download intact — nothing was overwritten.
         self.assertEqual(

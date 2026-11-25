@@ -3,8 +3,8 @@
 ``process_track`` and ``import_youtube`` join a collaboration into
 ``"A, B, C"`` for display, but the file on disk must be named after the
 primary artist only (the same value the folder uses). The full artist list
-still goes into the artist tag. These run the real mutagen FLAC writer on a
-temp FLAC and read the tag back.
+still goes into TPE1. These run the real mutagen writer on a temp MP3 and
+read the tag back.
 """
 
 import shutil
@@ -18,16 +18,13 @@ from musiq import downloader, importer
 from musiq.tagger import read_id3_tags
 
 
-def _make_flac(path: Path) -> None:
-    """Write a minimal valid FLAC (magic + STREAMINFO) for the tag writer."""
-    sample_rate_bits = (44100 << 44) | ((2 - 1) << 41) | ((16 - 1) << 36)
-    streaminfo = (
-        struct.pack(">HH", 4096, 4096)
-        + b"\x00" * 6
-        + sample_rate_bits.to_bytes(8, "big")
-        + b"\x00" * 16
-    )
-    path.write_bytes(b"fLaC" + bytes([0x80, 0, 0, len(streaminfo)]) + streaminfo)
+def _make_mp3(path: Path) -> None:
+    """Write a tiny valid MP3 so the real mutagen tagger can operate on it."""
+    header = 0xFFFB9000  # MPEG1 L3, 128kbps, 44100Hz, stereo
+    frame = struct.pack(">I", header) + b"\x00" * (417 - 4)
+    with open(path, "wb") as fh:
+        for _ in range(24):
+            fh.write(frame)
 
 
 class DownloaderPrimaryArtistFilenameTest(unittest.TestCase):
@@ -37,8 +34,8 @@ class DownloaderPrimaryArtistFilenameTest(unittest.TestCase):
         self.music = self.tmp / "Music"
         self.temp_dir = self.tmp / "temp"
         self.temp_dir.mkdir()
-        self.downloaded = self.temp_dir / "download.flac"
-        _make_flac(self.downloaded)
+        self.downloaded = self.temp_dir / "download.mp3"
+        _make_mp3(self.downloaded)
         downloader._reserved_paths.clear()
         self.addCleanup(downloader._reserved_paths.clear)
 
@@ -71,7 +68,7 @@ class DownloaderPrimaryArtistFilenameTest(unittest.TestCase):
         result, add = self._process()
 
         self.assertEqual(result["status"], "downloaded")
-        expected = self.music / "A" / "Album" / "A - Title.flac"
+        expected = self.music / "A" / "Album" / "A - Title.mp3"
         self.assertTrue(expected.is_file())
         self.assertEqual(add.call_args.args[-1], str(expected))
         self.assertEqual(read_id3_tags(expected)["artists"], ["A", "B", "C"])
@@ -85,8 +82,8 @@ class ImporterPrimaryArtistFilenameTest(unittest.TestCase):
         self.music.mkdir()
         self.temp_dir = self.tmp / "download"
         self.temp_dir.mkdir()
-        self.downloaded = self.temp_dir / "source.flac"
-        _make_flac(self.downloaded)
+        self.downloaded = self.temp_dir / "source.mp3"
+        _make_mp3(self.downloaded)
         self.meta = {
             "title": "Title",
             "artist": "A, B, C",
@@ -126,7 +123,7 @@ class ImporterPrimaryArtistFilenameTest(unittest.TestCase):
         result, add = self._import()
 
         self.assertEqual(result["status"], "downloaded")
-        expected = self.music / "A" / "Album" / "A - Title.flac"
+        expected = self.music / "A" / "Album" / "A - Title.mp3"
         self.assertTrue(expected.is_file())
         self.assertEqual(add.call_args.args[-1], str(expected))
         self.assertEqual(read_id3_tags(expected)["artists"], ["A", "B", "C"])
