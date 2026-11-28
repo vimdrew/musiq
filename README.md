@@ -10,16 +10,16 @@ scrapes the **Spotify embed** + **iTunes Search API** for metadata.
 - **ffmpeg** (required by yt-dlp for audio conversion)
 - **Pillow** (required by `musiq import` for square cover-art cropping)
 
-  ```
-  # Arch
-  sudo pacman -S ffmpeg
+    ```
+    # Arch
+    sudo pacman -S ffmpeg
 
-  # Ubuntu / Debian
-  sudo apt install ffmpeg
+    # Ubuntu / Debian
+    sudo apt install ffmpeg
 
-  # macOS (Homebrew)
-  brew install ffmpeg
-  ```
+    # macOS (Homebrew)
+    brew install ffmpeg
+    ```
 
 ## Configuration
 

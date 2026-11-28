@@ -1,0 +1,4617 @@
+[
+  {
+    "url": "https://open.spotify.com/track/4Vsj0VZm7gFAdMMfZu2Uig",
+    "spotify_id": "4Vsj0VZm7gFAdMMfZu2Uig",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "4Vsj0VZm7gFAdMMfZu2Uig",
+          "title": "Rasa",
+          "artist": "oktobernatt",
+          "artists": [
+            "oktobernatt"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 395689,
+          "release_date": "2026-01-23T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d1ec7c22ce8e90d9317000f5",
+          "year": "2026",
+          "explicit": false
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "4Vsj0VZm7gFAdMMfZu2Uig",
+          "title": "Rasa",
+          "artist": "oktobernatt",
+          "artists": [
+            "oktobernatt"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 395689,
+          "release_date": "2026-01-23T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d1ec7c22ce8e90d9317000f5",
+          "year": "2026",
+          "explicit": false
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "Alternative",
+          "year": "2026",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/87/df/49/87df49ad-b075-6ccb-3218-9bff5afbbf57/1537619.jpg/1200x1200bb.jpg",
+          "album": "Coordinates° - EP",
+          "confidence": 1.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "Rasa",
+          "artist": "oktobernatt",
+          "album": "Rasa",
+          "year": "2026",
+          "genre": "Rock",
+          "track_num": 0,
+          "duration_ms": 395000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/6c0746b13ec2f013bf0376f825eabc09/1000x1000-000000-80-0-0.jpg",
+          "id": "4369979511",
+          "url": "https://www.deezer.com/track/4369979511",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "error": "",
+          "album": "",
+          "year": "",
+          "genre": "",
+          "genres": [],
+          "match": false,
+          "reason": "no clean Album release among 4 candidate(s) (EP, Single)",
+          "candidates": 4,
+          "rg_title": "",
+          "release_title": "",
+          "primary_type": "",
+          "secondary_types": [],
+          "first_release_date": "",
+          "recording_title": ""
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Rasa",
+          "artist": "oktobernatt",
+          "album": "Rasa",
+          "track_num": 0,
+          "duration_ms": 395000,
+          "toptags": [],
+          "mbid": "",
+          "url": "https://www.last.fm/music/oktobernatt/_/Rasa"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "569970929",
+            "title": "Rasa",
+            "isrc": "QT6G92551746",
+            "duration": "PT6M36S",
+            "explicit": false,
+            "popularity": 0.300356618784165,
+            "artists": [
+              "oktobernatt"
+            ],
+            "album_id": "569970925",
+            "album_title": "Coordinates°",
+            "release_date": "2026-03-27",
+            "album_type": "EP",
+            "barcode": "825723919527",
+            "track_number": 4,
+            "volume_number": 1,
+            "total_tracks": 5,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "570987774",
+            "title": "oktobernatt - Rasa - Live at Cassiopeia",
+            "isrc": "UPL570987774",
+            "duration": "PT7M58S",
+            "explicit": false,
+            "popularity": 0.05201500189720688,
+            "artists": [
+              "Lucy"
+            ],
+            "album_id": "570987773",
+            "album_title": "oktobernatt - Rasa - Live at Cassiopeia",
+            "release_date": "2026-10-18",
+            "album_type": "SINGLE",
+            "barcode": "000000000000",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/1280x1280.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/640x640.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/320x320.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/1280x720.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 1280,
+                  "height": 720
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/640x360.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 640,
+                  "height": 360
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6a112e93/6252/44f1/85c6/70eb6d5dadcb/320x180.png",
+                "type": "image/png",
+                "meta": {
+                  "width": 320,
+                  "height": 180
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "569970929",
+          "title": "Rasa",
+          "isrc": "QT6G92551746",
+          "duration": "PT6M36S",
+          "explicit": false,
+          "popularity": 0.300356618784165,
+          "artists": [
+            "oktobernatt"
+          ],
+          "album_id": "569970925",
+          "album_title": "Coordinates°",
+          "release_date": "2026-03-27",
+          "album_type": "EP",
+          "barcode": "825723919527",
+          "track_number": 4,
+          "volume_number": 1,
+          "total_tracks": 5,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/a73132db/3a39/4b44/b8b7/37becf10c8e1/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "oktobernatt",
+      "title": "Rasa",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "Rasa",
+      "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d1ec7c22ce8e90d9317000f5",
+      "genre": "Rock",
+      "year": "2026"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/0RyK2A6IIMf4vY5k9gEyZN",
+    "spotify_id": "0RyK2A6IIMf4vY5k9gEyZN",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "0RyK2A6IIMf4vY5k9gEyZN",
+          "title": "Senseless",
+          "artist": "Kodak Black",
+          "artists": [
+            "Kodak Black"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 143857,
+          "release_date": "2021-05-14T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27368ebf9f34c7097385cc19436",
+          "year": "2021",
+          "explicit": true
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "0RyK2A6IIMf4vY5k9gEyZN",
+          "title": "Senseless",
+          "artist": "Kodak Black",
+          "artists": [
+            "Kodak Black"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 143857,
+          "release_date": "2021-05-14T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27368ebf9f34c7097385cc19436",
+          "year": "2021",
+          "explicit": true
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "Hip-Hop",
+          "year": "2017",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/eb/10/97/eb1097b7-e6fd-b748-a368-302317df387d/075679899231.jpg/1200x1200bb.jpg",
+          "album": "Painting Pictures",
+          "confidence": 0.375
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "Senseless",
+          "artist": "Kodak Black",
+          "album": "Senseless",
+          "year": "2021",
+          "genre": "Rap/Hip Hop",
+          "track_num": 0,
+          "duration_ms": 143000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/371545ab680a8551a1e9ed58cd08591f/1000x1000-000000-80-0-0.jpg",
+          "id": "1449059082",
+          "url": "https://www.deezer.com/track/1449059082",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "error": "",
+          "album": "",
+          "year": "",
+          "genre": "",
+          "genres": [],
+          "match": false,
+          "reason": "1 Album release-group(s) are all secondary (Mixtape/Street) - no clean Album release",
+          "candidates": 2,
+          "rg_title": "",
+          "release_title": "",
+          "primary_type": "",
+          "secondary_types": [],
+          "first_release_date": "",
+          "recording_title": ""
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Senseless",
+          "artist": "Kodak Black",
+          "album": "Senseless - Single",
+          "track_num": 0,
+          "duration_ms": 143000,
+          "toptags": [],
+          "mbid": "30d5dcf5-a97b-415a-be83-e8b334a6348d",
+          "url": "https://www.last.fm/music/Kodak+Black/_/Senseless"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "192500091",
+            "title": "Senseless",
+            "isrc": "USAT22104267",
+            "duration": "PT2M24S",
+            "explicit": true,
+            "popularity": 0.753899721991276,
+            "artists": [
+              "Kodak Black"
+            ],
+            "album_id": "192500090",
+            "album_title": "Senseless",
+            "release_date": "2021-07-28",
+            "album_type": "SINGLE",
+            "barcode": "075679772541",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "193252962",
+            "title": "Senseless",
+            "isrc": "USAT22104390",
+            "duration": "PT2M24S",
+            "explicit": true,
+            "popularity": 0.31361397529179946,
+            "artists": [
+              "Kodak Black"
+            ],
+            "album_id": "193252961",
+            "album_title": "Senseless",
+            "release_date": "2021-07-28",
+            "album_type": "SINGLE",
+            "barcode": "075679772497",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c785d842/289d/48a6/968e/c960af033a69/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "192500091",
+          "title": "Senseless",
+          "isrc": "USAT22104267",
+          "duration": "PT2M24S",
+          "explicit": true,
+          "popularity": 0.753899721991276,
+          "artists": [
+            "Kodak Black"
+          ],
+          "album_id": "192500090",
+          "album_title": "Senseless",
+          "release_date": "2021-07-28",
+          "album_type": "SINGLE",
+          "barcode": "075679772541",
+          "track_number": 1,
+          "volume_number": 1,
+          "total_tracks": 1,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e3854ddc/b464/49ee/b6dc/c8feed9eab18/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "Kodak Black",
+      "title": "Senseless",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "Senseless",
+      "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27368ebf9f34c7097385cc19436",
+      "genre": "Rap/Hip Hop",
+      "year": "2021"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/2cMdapfTy53lhtfdFQGMIm",
+    "spotify_id": "2cMdapfTy53lhtfdFQGMIm",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "2cMdapfTy53lhtfdFQGMIm",
+          "title": "wlcm home",
+          "artist": "Kura",
+          "artists": [
+            "Kura"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 138482,
+          "release_date": "2024-08-11T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27308f5c1053404ca1ceb7bcb77",
+          "year": "2024",
+          "explicit": true
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "2cMdapfTy53lhtfdFQGMIm",
+          "title": "wlcm home",
+          "artist": "Kura",
+          "artists": [
+            "Kura"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 138482,
+          "release_date": "2024-08-11T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27308f5c1053404ca1ceb7bcb77",
+          "year": "2024",
+          "explicit": true
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "",
+          "year": "",
+          "artwork_url": "",
+          "album": "",
+          "confidence": 0.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "wlcm home",
+          "artist": "Kura",
+          "album": "disorder",
+          "year": "2024",
+          "genre": "Rap/Hip Hop",
+          "track_num": 0,
+          "duration_ms": 138000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/2cbe91d76ca28301ff2b2443b729e5c5/1000x1000-000000-80-0-0.jpg",
+          "id": "2952512271",
+          "url": "https://www.deezer.com/track/2952512271",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": false,
+          "error": "no recordings found",
+          "album": "",
+          "year": "",
+          "genre": "",
+          "genres": [],
+          "match": false,
+          "reason": "",
+          "candidates": 0,
+          "rg_title": "",
+          "release_title": "",
+          "primary_type": "",
+          "secondary_types": [],
+          "first_release_date": "",
+          "recording_title": ""
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "wlcm home",
+          "artist": "Kura",
+          "album": "disorder",
+          "track_num": 0,
+          "duration_ms": 138000,
+          "toptags": [],
+          "mbid": "",
+          "url": "https://www.last.fm/music/Kura/_/wlcm+home"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "379387587",
+            "title": "wlcm home",
+            "isrc": "TLVEM2467017",
+            "duration": "PT2M18S",
+            "explicit": true,
+            "popularity": 0.20893802674673254,
+            "artists": [
+              "KURA"
+            ],
+            "album_id": "379387577",
+            "album_title": "disorder",
+            "release_date": "2024-08-11",
+            "album_type": "ALBUM",
+            "barcode": "0748777739654",
+            "track_number": 3,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "91170612",
+            "title": "Home",
+            "isrc": "NLCK41048817",
+            "duration": "PT4M2S",
+            "explicit": false,
+            "popularity": 0.4008649583448267,
+            "artists": [
+              "Laura Brehm",
+              "Telomic"
+            ],
+            "album_id": "91170611",
+            "album_title": "Home / Horizon",
+            "release_date": "2018-07-02",
+            "album_type": "EP",
+            "barcode": "8790001236950",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 4,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/336ace95/3de0/4be1/9fe3/ef87ba2810ee/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "556654888",
+            "title": "WLCM HOME",
+            "isrc": "QT6HV2666727",
+            "duration": "PT2M43S",
+            "explicit": false,
+            "popularity": 0.0,
+            "artists": [
+              "GKN"
+            ],
+            "album_id": "556654887",
+            "album_title": "WLCM HOME",
+            "release_date": "2026-09-04",
+            "album_type": "ALBUM",
+            "barcode": "701496781496",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 7,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c78ac823/314c/4fa3/9cf1/cd602cde297b/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "15419069",
+            "title": "Home",
+            "isrc": "USWB11200663",
+            "duration": "PT3M2S",
+            "explicit": false,
+            "popularity": 0.4519412674287083,
+            "artists": [
+              "Kimbra"
+            ],
+            "album_id": "15419058",
+            "album_title": "Vows (Deluxe Version)",
+            "release_date": "2011-09-13",
+            "album_type": "ALBUM",
+            "barcode": "093624950813",
+            "track_number": 11,
+            "volume_number": 1,
+            "total_tracks": 16,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/c4ed8289/c25a/4887/bf20/3412c7b53bac/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "379387587",
+          "title": "wlcm home",
+          "isrc": "TLVEM2467017",
+          "duration": "PT2M18S",
+          "explicit": true,
+          "popularity": 0.20893802674673254,
+          "artists": [
+            "KURA"
+          ],
+          "album_id": "379387577",
+          "album_title": "disorder",
+          "release_date": "2024-08-11",
+          "album_type": "ALBUM",
+          "barcode": "0748777739654",
+          "track_number": 3,
+          "volume_number": 1,
+          "total_tracks": 10,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/0a75f5fd/0e00/4d0b/b5a0/4f21eca620ac/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "Kura",
+      "title": "wlcm home",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "disorder",
+      "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27308f5c1053404ca1ceb7bcb77",
+      "genre": "Rap/Hip Hop",
+      "year": "2024"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/0khdaccXqOnFQimOHmECK2",
+    "spotify_id": "0khdaccXqOnFQimOHmECK2",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "0khdaccXqOnFQimOHmECK2",
+          "title": "Black & Tan",
+          "artist": "YT, Lancey Foux",
+          "artists": [
+            "YT",
+            "Lancey Foux"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 138260,
+          "release_date": "2024-06-19T00:00:00Z",
+          "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2730c8d2bc234b9396145c54597",
+          "year": "2024",
+          "explicit": true
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "0khdaccXqOnFQimOHmECK2",
+          "title": "Black & Tan",
+          "artist": "YT, Lancey Foux",
+          "artists": [
+            "YT",
+            "Lancey Foux"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 138260,
+          "release_date": "2024-06-19T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2730c8d2bc234b9396145c54597",
+          "year": "2024",
+          "explicit": true
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "Hip-Hop",
+          "year": "2019",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/38/23/42/38234278-504f-99a4-a2ba-b286762bab01/8718857667711.jpg/1200x1200bb.jpg",
+          "album": "FRIEND OR FOUX",
+          "confidence": 0.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 0.9,
+          "title": "Black & Tan",
+          "artist": "YT",
+          "album": "OI!",
+          "year": "2025",
+          "genre": "Rap/Hip Hop",
+          "track_num": 0,
+          "duration_ms": 138000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/22943f1ee883afa0de7b99d85a1da745/1000x1000-000000-80-0-0.jpg",
+          "id": "3277805331",
+          "url": "https://www.deezer.com/track/3277805331",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": false,
+          "error": "no recordings found",
+          "album": "",
+          "year": "",
+          "genre": "",
+          "genres": [],
+          "match": false,
+          "reason": "",
+          "candidates": 0,
+          "rg_title": "",
+          "release_title": "",
+          "primary_type": "",
+          "secondary_types": [],
+          "first_release_date": "",
+          "recording_title": ""
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Black & Tan",
+          "artist": "YT, Lancey Foux",
+          "album": "",
+          "track_num": 0,
+          "duration_ms": 0,
+          "toptags": [],
+          "mbid": "",
+          "url": "https://www.last.fm/music/YT,+Lancey+Foux/_/Black+&+Tan"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "421037627",
+            "title": "Black & Tan",
+            "isrc": "QZNWV2436315",
+            "duration": "PT2M18S",
+            "explicit": true,
+            "popularity": 0.5342341183940387,
+            "artists": [
+              "YT",
+              "Lancey Foux"
+            ],
+            "album_id": "421037623",
+            "album_title": "Black & Tan",
+            "release_date": "2024-06-19",
+            "album_type": "SINGLE",
+            "barcode": "196872925173",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "423832475",
+            "title": "Black & Tan",
+            "isrc": "QZNWV2436315",
+            "duration": "PT2M18S",
+            "explicit": true,
+            "popularity": 0.4422409260090419,
+            "artists": [
+              "YT",
+              "lancey foux"
+            ],
+            "album_id": "423832460",
+            "album_title": "OI!",
+            "release_date": "2025-03-28",
+            "album_type": "ALBUM",
+            "barcode": "196872960594",
+            "track_number": 7,
+            "volume_number": 1,
+            "total_tracks": 12,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/11a49a7a/9b33/44a0/9d2f/9e3bebe0caca/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "421037627",
+          "title": "Black & Tan",
+          "isrc": "QZNWV2436315",
+          "duration": "PT2M18S",
+          "explicit": true,
+          "popularity": 0.5342341183940387,
+          "artists": [
+            "YT",
+            "Lancey Foux"
+          ],
+          "album_id": "421037623",
+          "album_title": "Black & Tan",
+          "release_date": "2024-06-19",
+          "album_type": "SINGLE",
+          "barcode": "196872925173",
+          "track_number": 1,
+          "volume_number": 1,
+          "total_tracks": 1,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/46c6b27b/4b8a/44b1/b7f9/e38764cc42a9/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "YT, Lancey Foux",
+      "title": "Black & Tan",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "OI!",
+      "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2730c8d2bc234b9396145c54597",
+      "genre": "Rap/Hip Hop",
+      "year": "2024"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/55OdqrG8WLmsYyY1jijD9b",
+    "spotify_id": "55OdqrG8WLmsYyY1jijD9b",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "55OdqrG8WLmsYyY1jijD9b",
+          "title": "Wyclef Jean",
+          "artist": "Young Thug",
+          "artists": [
+            "Young Thug"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 236293,
+          "release_date": "2016-08-26T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d0c72291cd96834e199e1ff8",
+          "year": "2016",
+          "explicit": true
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "55OdqrG8WLmsYyY1jijD9b",
+          "title": "Wyclef Jean",
+          "artist": "Young Thug",
+          "artists": [
+            "Young Thug"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 236293,
+          "release_date": "2016-08-26T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d0c72291cd96834e199e1ff8",
+          "year": "2016",
+          "explicit": true
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "R&B/Soul",
+          "year": "2007",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f3/ee/00/f3ee00b9-42c4-f099-1af8-6fb49feb3516/dj.gcmqbcsn.jpg/1200x1200bb.jpg",
+          "album": "Carnival, Vol. II - Memoirs of an Immigrant",
+          "confidence": 0.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "Wyclef Jean",
+          "artist": "Young Thug",
+          "album": "JEFFERY",
+          "year": "2016",
+          "genre": "Rap/Hip Hop",
+          "track_num": 0,
+          "duration_ms": 236000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/bc5cf2886a938c630606f1544ae617d3/1000x1000-000000-80-0-0.jpg",
+          "id": "130914062",
+          "url": "https://www.deezer.com/track/130914062",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "error": "",
+          "album": "What’s Happening Vol. 7",
+          "year": "2021",
+          "genre": "",
+          "genres": [],
+          "match": true,
+          "reason": "clean Album release-group 'What’s Happening Vol. 7' (2021-06-11)",
+          "candidates": 4,
+          "rg_title": "What’s Happening Vol. 7",
+          "release_title": "What’s Happening Vol. 7",
+          "primary_type": "Album",
+          "secondary_types": [],
+          "first_release_date": "2021-06-11",
+          "recording_title": "Wyclef Jean (KEIFERGR33N remix)"
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Wyclef Jean",
+          "artist": "Young Thug",
+          "album": "Jeffery",
+          "track_num": 0,
+          "duration_ms": 236000,
+          "toptags": [],
+          "mbid": "0f4aa1df-56cb-49c4-a6e2-55386f144b12",
+          "url": "https://www.last.fm/music/Young+Thug/_/Wyclef+Jean"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "64240234",
+            "title": "Wyclef Jean",
+            "isrc": "USAT21602475",
+            "duration": "PT3M56S",
+            "explicit": true,
+            "popularity": 0.7744057339977644,
+            "artists": [
+              "Young Thug"
+            ],
+            "album_id": "64240233",
+            "album_title": "JEFFERY",
+            "release_date": "2016-08-26",
+            "album_type": "ALBUM",
+            "barcode": "075679905420",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "237829017",
+            "title": "Wyclef Jean",
+            "isrc": "USAT22209753",
+            "duration": "PT3M56S",
+            "explicit": true,
+            "popularity": 0.42122031753795,
+            "artists": [
+              "Young Thug"
+            ],
+            "album_id": "237829015",
+            "album_title": "JEFFERY",
+            "release_date": "2016-08-26",
+            "album_type": "ALBUM",
+            "barcode": "075679734198",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "348449753",
+            "title": "Wyclef Jean",
+            "isrc": "USAT21602475",
+            "duration": "PT3M56S",
+            "explicit": true,
+            "popularity": 0.16307848748836437,
+            "artists": [
+              "Young Thug"
+            ],
+            "album_id": "348449748",
+            "album_title": "New Era of Rap",
+            "release_date": "2024-03-05",
+            "album_type": "ALBUM",
+            "barcode": "5059460274020",
+            "track_number": 5,
+            "volume_number": 1,
+            "total_tracks": 20,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/7abdafde/c23a/4410/b4d3/4d10b2f996a1/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "68595611",
+            "title": "Kanye West (feat. Wyclef Jean)",
+            "isrc": "USAT21602492",
+            "duration": "PT5M43S",
+            "explicit": true,
+            "popularity": 0.6751372447371254,
+            "artists": [
+              "Young Thug",
+              "Wyclef Jean"
+            ],
+            "album_id": "68595602",
+            "album_title": "JEFFERY",
+            "release_date": "2016-08-26",
+            "album_type": "ALBUM",
+            "barcode": "075679905413",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/815ff1ff/13df/4732/9539/3d2276b807c2/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "237829026",
+            "title": "Kanye West (feat. Wyclef Jean)",
+            "isrc": "USAT22209761",
+            "duration": "PT5M43S",
+            "explicit": true,
+            "popularity": 0.28296484117616105,
+            "artists": [
+              "Young Thug",
+              "Wyclef Jean"
+            ],
+            "album_id": "237829015",
+            "album_title": "JEFFERY",
+            "release_date": "2016-08-26",
+            "album_type": "ALBUM",
+            "barcode": "075679734198",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/625c129f/001e/4a7c/a909/97c2a1bf4673/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "64240234",
+          "title": "Wyclef Jean",
+          "isrc": "USAT21602475",
+          "duration": "PT3M56S",
+          "explicit": true,
+          "popularity": 0.7744057339977644,
+          "artists": [
+            "Young Thug"
+          ],
+          "album_id": "64240233",
+          "album_title": "JEFFERY",
+          "release_date": "2016-08-26",
+          "album_type": "ALBUM",
+          "barcode": "075679905420",
+          "track_number": 1,
+          "volume_number": 1,
+          "total_tracks": 10,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/dfdffb90/a0c9/4733/9527/889e54eadf01/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "Young Thug",
+      "title": "Wyclef Jean",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "JEFFERY",
+      "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d0c72291cd96834e199e1ff8",
+      "genre": "Rap/Hip Hop",
+      "year": "2016"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b",
+    "spotify_id": "0VjIjW4GlUZAMYd2vXMi3b",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "0VjIjW4GlUZAMYd2vXMi3b",
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "artists": [
+            "The Weeknd"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 200040,
+          "release_date": "2020-03-20T00:00:00Z",
+          "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36",
+          "year": "2020",
+          "explicit": false
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "0VjIjW4GlUZAMYd2vXMi3b",
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "artists": [
+            "The Weeknd"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 200040,
+          "release_date": "2020-03-20T00:00:00Z",
+          "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36",
+          "year": "2020",
+          "explicit": false
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "R&B/Soul",
+          "year": "2019",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6f/bc/e6/6fbce6c4-c38c-72d8-4fd0-66cfff32f679/20UMGIM12176.rgb.jpg/1200x1200bb.jpg",
+          "album": "After Hours",
+          "confidence": 1.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "album": "After Hours",
+          "year": "2020",
+          "genre": "R&B",
+          "track_num": 0,
+          "duration_ms": 200000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/fd00ebd6d30d7253f813dba3bb1c66a9/1000x1000-000000-80-0-0.jpg",
+          "id": "908604612",
+          "url": "https://www.deezer.com/track/908604612",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "error": "",
+          "album": "AUTO-DISSECTION",
+          "year": "2020",
+          "genre": "",
+          "genres": [],
+          "match": true,
+          "reason": "clean Album release-group 'AUTO-DISSECTION' (2020-02-20)",
+          "candidates": 89,
+          "rg_title": "AUTO-DISSECTION",
+          "release_title": "AUTO-DISSECTION",
+          "primary_type": "Album",
+          "secondary_types": [],
+          "first_release_date": "2020-02-20",
+          "recording_title": "Blinding Lights (HUBRID remix)"
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "album": "Now 35",
+          "track_num": 0,
+          "duration_ms": 200000,
+          "toptags": [
+            "synthwave",
+            "synthpop",
+            "pop",
+            "2019",
+            "The Weeknd"
+          ],
+          "mbid": "08dec059-f47e-4720-b363-017ac940eebc",
+          "url": "https://www.last.fm/music/The+Weeknd/_/Blinding+Lights"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "134858527",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904206",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.9230657301090225,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "134858516",
+            "album_title": "After Hours",
+            "release_date": "2020-03-20",
+            "album_type": "ALBUM",
+            "barcode": "00602508883408",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 14,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/1280x1280.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/1080x1080.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/750x750.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/640x640.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/320x320.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/160x160.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/e9e126a9/97b6/4f99/b7b6/c242cb6eb31d/80x80.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "164327277",
+            "title": "Blinding Lights",
+            "isrc": "USUG12004507",
+            "duration": "PT3M36S",
+            "explicit": false,
+            "popularity": 0.6501578524864015,
+            "artists": [
+              "ROSALÍA",
+              "The Weeknd"
+            ],
+            "album_id": "164327276",
+            "album_title": "Blinding Lights (Remix)",
+            "release_date": "2019-11-29",
+            "album_type": "SINGLE",
+            "barcode": "00602435610290",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3c30a401/d709/4945/be7a/061efe531b09/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "134788282",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904251",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.6189601568172884,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "134788273",
+            "album_title": "After Hours",
+            "release_date": "2020-03-20",
+            "album_type": "ALBUM",
+            "barcode": "00602508900662",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 14,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/1280x1280.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/1080x1080.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/750x750.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/640x640.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/320x320.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/160x160.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/videos/96f5831c/897b/46ac/b41e/1af0aea48800/80x80.mp4",
+                "type": "video/mp4",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "125155092",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904251",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.5854380776949476,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "125155091",
+            "album_title": "Blinding Lights",
+            "release_date": "2019-11-29",
+            "album_type": "SINGLE",
+            "barcode": "00602508595752",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "136268331",
+            "title": "Blinding Lights",
+            "isrc": "USUG12001115",
+            "duration": "PT4M21S",
+            "explicit": false,
+            "popularity": 0.557826106366431,
+            "artists": [
+              "Chromatics",
+              "The Weeknd"
+            ],
+            "album_id": "136268329",
+            "album_title": "After Hours (Remixes)",
+            "release_date": "2020-03-20",
+            "album_type": "ALBUM",
+            "barcode": "00602508986949",
+            "track_number": 2,
+            "volume_number": 1,
+            "total_tracks": 6,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5730fb26/5cf0/47b7/b8eb/3739b871c31e/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "137497916",
+            "title": "Blinding Lights",
+            "isrc": "USUG12001402",
+            "duration": "PT3M18S",
+            "explicit": false,
+            "popularity": 0.5185650777294306,
+            "artists": [
+              "Major Lazer",
+              "The Weeknd"
+            ],
+            "album_id": "137497913",
+            "album_title": "Blinding Lights (Major Lazer Remix)",
+            "release_date": "2019-11-29",
+            "album_type": "SINGLE",
+            "barcode": "00602507122294",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/5cc1587a/eb19/4238/8782/92530d7a0bcd/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "278904345",
+            "title": "Blinding Lights",
+            "isrc": "USUG12301431",
+            "duration": "PT4M13S",
+            "explicit": true,
+            "popularity": 0.48441773819110506,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "278904315",
+            "album_title": "Live At SoFi Stadium",
+            "release_date": "2023-03-03",
+            "album_type": "ALBUM",
+            "barcode": "00602455480422",
+            "track_number": null,
+            "volume_number": null,
+            "total_tracks": 31,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d4d9063b/580e/4850/86f8/483cc7881769/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "270282288",
+            "title": "Blinding Lights",
+            "isrc": "USUG12300388",
+            "duration": "PT3M36S",
+            "explicit": false,
+            "popularity": 0.4200064187007259,
+            "artists": [
+              "ROSALÍA",
+              "The Weeknd"
+            ],
+            "album_id": "270282278",
+            "album_title": "Blinding Lights (Remix)",
+            "release_date": "2019-11-29",
+            "album_type": "SINGLE",
+            "barcode": "00602455156013",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6d1042e0/397b/4c3d/894a/f223f4ec9e43/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "273191076",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904251",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.34559285948900476,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "273191067",
+            "album_title": "After Hours (Deluxe)",
+            "release_date": "2020-03-20",
+            "album_type": "ALBUM",
+            "barcode": "00602455217479",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 18,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/82422cd8/11eb/4223/97dd/dfa66daed65b/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "273195741",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904251",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.2965542349362185,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "273195728",
+            "album_title": "After Hours (Deluxe)",
+            "release_date": "2020-03-20",
+            "album_type": "ALBUM",
+            "barcode": "00602438269600",
+            "track_number": 9,
+            "volume_number": 1,
+            "total_tracks": 18,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/3ce7af1c/e4d9/4e36/8f0e/4e883c1b4720/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "344493241",
+            "title": "Blinding Lights",
+            "isrc": "USUG11904251",
+            "duration": "PT3M20S",
+            "explicit": false,
+            "popularity": 0.25239379584205973,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "344493231",
+            "album_title": "The Highlights (Deluxe)",
+            "release_date": "2021-02-05",
+            "album_type": "ALBUM",
+            "barcode": "00602465226201",
+            "track_number": 4,
+            "volume_number": 1,
+            "total_tracks": 36,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/f94ab35b/abbb/4b4b/93e4/43e55afa24f3/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "278902098",
+            "title": "Blinding Lights",
+            "isrc": "USUG12301432",
+            "duration": "PT4M13S",
+            "explicit": true,
+            "popularity": 0.2552503564952881,
+            "artists": [
+              "The Weeknd"
+            ],
+            "album_id": "278902066",
+            "album_title": "Live At SoFi Stadium",
+            "release_date": "2023-03-03",
+            "album_type": "ALBUM",
+            "barcode": "00602455480439",
+            "track_number": null,
+            "volume_number": null,
+            "total_tracks": 31,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/34108616/444e/434f/9ea2/1190e521e3f4/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "125155092",
+          "title": "Blinding Lights",
+          "isrc": "USUG11904251",
+          "duration": "PT3M20S",
+          "explicit": false,
+          "popularity": 0.5854380776949476,
+          "artists": [
+            "The Weeknd"
+          ],
+          "album_id": "125155091",
+          "album_title": "Blinding Lights",
+          "release_date": "2019-11-29",
+          "album_type": "SINGLE",
+          "barcode": "00602508595752",
+          "track_number": 1,
+          "volume_number": 1,
+          "total_tracks": 1,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/6d654272/7211/47a2/a1fe/7850eceae214/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "The Weeknd",
+      "title": "Blinding Lights",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "After Hours",
+      "cover_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36",
+      "genre": "R&B",
+      "year": "2020"
+    }
+  },
+  {
+    "url": "https://open.spotify.com/track/2WfaOiMkCvy7F5fcp2zZ8L",
+    "spotify_id": "2WfaOiMkCvy7F5fcp2zZ8L",
+    "providers": {
+      "spotify_api_direct": {
+        "ok": false,
+        "skipped": true,
+        "error": "Spotify client not configured (no SPOTIFY_CLIENT_ID/SECRET)"
+      },
+      "spotify_resolve": {
+        "ok": true,
+        "data": {
+          "id": "2WfaOiMkCvy7F5fcp2zZ8L",
+          "title": "Take on Me",
+          "artist": "a-ha",
+          "artists": [
+            "a-ha"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 225280,
+          "release_date": "1985-06-01T00:00:00Z",
+          "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e8dd4db47e7177c63b0b7d53",
+          "year": "1985",
+          "explicit": false
+        },
+        "error": null
+      },
+      "spotify_embed": {
+        "ok": true,
+        "data": {
+          "id": "2WfaOiMkCvy7F5fcp2zZ8L",
+          "title": "Take on Me",
+          "artist": "a-ha",
+          "artists": [
+            "a-ha"
+          ],
+          "album": null,
+          "track_number": null,
+          "duration_ms": 225280,
+          "release_date": "1985-06-01T00:00:00Z",
+          "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e8dd4db47e7177c63b0b7d53",
+          "year": "1985",
+          "explicit": false
+        },
+        "error": null
+      },
+      "itunes": {
+        "ok": true,
+        "data": {
+          "genre": "Pop",
+          "year": "1985",
+          "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/c6/e1/c8/mzi.ixgzfcmc.jpg/1200x1200bb.jpg",
+          "album": "Hunting High and Low (Deluxe Edition)",
+          "confidence": 1.0
+        },
+        "error": null
+      },
+      "deezer": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "confidence": 1.0,
+          "title": "Take On Me (2017 Acoustic)",
+          "artist": "a-ha",
+          "album": "Take On Me (2017 Acoustic)",
+          "year": "2017",
+          "genre": "Pop",
+          "track_num": 0,
+          "duration_ms": 185000,
+          "artwork_url": "https://cdn-images.dzcdn.net/images/cover/1a28cc1fde787f09921e900ac60c84bf/1000x1000-000000-80-0-0.jpg",
+          "id": "432951302",
+          "url": "https://www.deezer.com/track/432951302",
+          "error": ""
+        },
+        "error": null
+      },
+      "musicbrainz_isrc": {
+        "ok": false,
+        "skipped": true,
+        "error": "no isrc"
+      },
+      "musicbrainz_artist_title": {
+        "ok": true,
+        "data": {
+          "ok": true,
+          "error": "",
+          "album": "Hunting High and Low",
+          "year": "1985",
+          "genre": "",
+          "genres": [],
+          "match": true,
+          "reason": "clean Album release-group 'Hunting High and Low' (1985-06-10)",
+          "candidates": 566,
+          "rg_title": "Hunting High and Low",
+          "release_title": "Hunting High and Low",
+          "primary_type": "Album",
+          "secondary_types": [],
+          "first_release_date": "1985-06-10",
+          "recording_title": "Take On Me"
+        },
+        "error": null
+      },
+      "lastfm": {
+        "ok": true,
+        "data": {
+          "title": "Take on Me",
+          "artist": "a-ha",
+          "album": "Hunting High and Low",
+          "track_num": 0,
+          "duration_ms": 226000,
+          "toptags": [
+            "80s",
+            "pop",
+            "new wave",
+            "synthpop",
+            "synth pop"
+          ],
+          "mbid": "0075a04f-2e69-3a77-b989-2cf91faaf2a9",
+          "url": "https://www.last.fm/music/a-ha/_/Take+on+Me"
+        },
+        "error": null
+      },
+      "tidal": {
+        "ok": true,
+        "skipped": false,
+        "candidates": [
+          {
+            "track_id": "391687",
+            "title": "Take on Me",
+            "isrc": "USWB19901214",
+            "duration": "PT3M45S",
+            "explicit": false,
+            "popularity": 0.9230583870571595,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "391686",
+            "album_title": "Hunting High and Low",
+            "release_date": "1985-06-01",
+            "album_type": "ALBUM",
+            "barcode": "075992530064",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 10,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/af9afa7f/6284/486f/ae85/1a81619da347/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "79360837",
+            "title": "Take On Me",
+            "isrc": "DEUM71721371",
+            "duration": "PT4M13S",
+            "explicit": false,
+            "popularity": 0.6898228518238471,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "79360816",
+            "album_title": "MTV Unplugged - Summer Solstice",
+            "release_date": "2017-10-13",
+            "album_type": "ALBUM",
+            "barcode": "00602557929607",
+            "track_number": null,
+            "volume_number": null,
+            "total_tracks": 21,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/d63a7731/6167/434c/9409/524aff2429f0/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "81382202",
+            "title": "Take On Me",
+            "isrc": "DEUM71724939",
+            "duration": "PT3M4S",
+            "explicit": false,
+            "popularity": 0.5640651758473795,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "81382201",
+            "album_title": "Take On Me (2017 Acoustic)",
+            "release_date": "1984-09-01",
+            "album_type": "SINGLE",
+            "barcode": "00602567255901",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/12f1a74d/98e8/4498/b5c9/bef0952599c1/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "51078207",
+            "title": "Take on Me (Kygo Remix)",
+            "isrc": "USRH11502698",
+            "duration": "PT3M47S",
+            "explicit": false,
+            "popularity": 0.6220302965446589,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "51078206",
+            "album_title": "Take on Me (Kygo Remix)",
+            "release_date": "1984-09-01",
+            "album_type": "SINGLE",
+            "barcode": "603497883806",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/20974aa4/2f96/4acd/a6d7/6a5b061599e6/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "50937496",
+            "title": "Take on Me (1985 Single Mix) [2015 Remaster]",
+            "isrc": "USWB11506531",
+            "duration": "PT4M49S",
+            "explicit": false,
+            "popularity": 0.5586315530856972,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "50937457",
+            "album_title": "Hunting High and Low (30th Anniversary Edition)",
+            "release_date": "1985-06-01",
+            "album_type": "ALBUM",
+            "barcode": "603497886531",
+            "track_number": null,
+            "volume_number": null,
+            "total_tracks": 60,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/152a4767/81c4/43a5/b8dc/b7776a7ba517/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "79053485",
+            "title": "Take On Me",
+            "isrc": "DEUM71723164",
+            "duration": "PT3M42S",
+            "explicit": false,
+            "popularity": 0.45501606204674067,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "79053484",
+            "album_title": "Take On Me (MTV Unplugged / Edit)",
+            "release_date": "1984-09-01",
+            "album_type": "SINGLE",
+            "barcode": "00602567037941",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/ef849d4b/fcd1/4199/a81d/97cd0fe407d9/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "96086302",
+            "title": "Take on Me (Symphonic Version)",
+            "isrc": "USWB11802010",
+            "duration": "PT3M52S",
+            "explicit": false,
+            "popularity": 0.48393433239064115,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "96086301",
+            "album_title": "Take on Me (Symphonic Version)",
+            "release_date": "1984-09-01",
+            "album_type": "SINGLE",
+            "barcode": "190295533038",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/909a6644/cede/4d49/8e18/5a1fb582ffea/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "4170173",
+            "title": "Take on Me (Single Version)",
+            "isrc": "USWB11001082",
+            "duration": "PT3M18S",
+            "explicit": false,
+            "popularity": 0.33879256813727787,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "4170162",
+            "album_title": "Hunting High and Low (Deluxe Edition)",
+            "release_date": "1985-06-01",
+            "album_type": "ALBUM",
+            "barcode": "603497949410",
+            "track_number": 11,
+            "volume_number": 1,
+            "total_tracks": 41,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/a571cc22/19aa/4605/bc71/6372aa828c28/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "349291501",
+            "title": "Take On Me",
+            "isrc": "USWB10403931",
+            "duration": "PT3M45S",
+            "explicit": false,
+            "popularity": 0.34783750147982484,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "349291488",
+            "album_title": "Pop We All Know",
+            "release_date": "2024-03-08",
+            "album_type": "ALBUM",
+            "barcode": "5059460274556",
+            "track_number": 12,
+            "volume_number": 1,
+            "total_tracks": 50,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "234727627",
+            "title": "Take On Me (Atmos Mix)",
+            "isrc": "USWB22200003",
+            "duration": "PT3M49S",
+            "explicit": false,
+            "popularity": 0.5944460091884674,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "234727626",
+            "album_title": "Take On Me (Atmos Mix)",
+            "release_date": "2022-06-22",
+            "album_type": "SINGLE",
+            "barcode": "603497838943",
+            "track_number": 1,
+            "volume_number": 1,
+            "total_tracks": 1,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/74f55289/0c3c/46e7/9ed3/0a63f9d32ecf/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "417252353",
+            "title": "Take On Me",
+            "isrc": "USWB10403931",
+            "duration": "PT3M45S",
+            "explicit": false,
+            "popularity": 0.2752044663535794,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "417252346",
+            "album_title": "Wedding Reception Songs",
+            "release_date": "2025-02-13",
+            "album_type": "ALBUM",
+            "barcode": "5059460372368",
+            "track_number": 7,
+            "volume_number": 1,
+            "total_tracks": 50,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/00b33e66/6148/42ee/aa63/8532fcec057d/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "526024845",
+            "title": "Take On Me (Live at Oslo Spektrum, Oslo, Norway, 12/4/2010)",
+            "isrc": "GBV7Z1100020",
+            "duration": "PT4M48S",
+            "explicit": false,
+            "popularity": 0.13940835267110321,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "526024822",
+            "album_title": "Ending On a High Note (Deluxe Version) [Live]",
+            "release_date": "2011-04-05",
+            "album_type": "ALBUM",
+            "barcode": "603497802432",
+            "track_number": 10,
+            "volume_number": 2,
+            "total_tracks": 20,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/430aee45/a92a/47f0/87d8/4504e327fe8d/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          },
+          {
+            "track_id": "418618545",
+            "title": "Take On Me",
+            "isrc": "USWB10403931",
+            "duration": "PT3M45S",
+            "explicit": false,
+            "popularity": 0.09764126297063673,
+            "artists": [
+              "a-ha"
+            ],
+            "album_id": "418618499",
+            "album_title": "Clásicos 80s y 90s",
+            "release_date": "2025-02-20",
+            "album_type": "ALBUM",
+            "barcode": "5059460373860",
+            "track_number": null,
+            "volume_number": null,
+            "total_tracks": 55,
+            "cover_files": [
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/1280x1280.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1280,
+                  "height": 1280
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/1080x1080.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/750x750.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 750,
+                  "height": 750
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/640x640.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 640,
+                  "height": 640
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/320x320.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 320,
+                  "height": 320
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/160x160.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 160,
+                  "height": 160
+                }
+              },
+              {
+                "href": "https://resources.tidal.com/images/6c61338f/e088/4eed/96e0/f865997ea463/80x80.jpg",
+                "type": "image/jpeg",
+                "meta": {
+                  "width": 80,
+                  "height": 80
+                }
+              }
+            ]
+          }
+        ],
+        "canonical": {
+          "track_id": "349291501",
+          "title": "Take On Me",
+          "isrc": "USWB10403931",
+          "duration": "PT3M45S",
+          "explicit": false,
+          "popularity": 0.34783750147982484,
+          "artists": [
+            "a-ha"
+          ],
+          "album_id": "349291488",
+          "album_title": "Pop We All Know",
+          "release_date": "2024-03-08",
+          "album_type": "ALBUM",
+          "barcode": "5059460274556",
+          "track_number": 12,
+          "volume_number": 1,
+          "total_tracks": 50,
+          "cover_files": [
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/1280x1280.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1280,
+                "height": 1280
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/1080x1080.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 1080,
+                "height": 1080
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/750x750.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 750,
+                "height": 750
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/640x640.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 640,
+                "height": 640
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/320x320.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 320,
+                "height": 320
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/160x160.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "href": "https://resources.tidal.com/images/e487e8c2/d710/4a5b/8fca/3fa4a0581858/80x80.jpg",
+              "type": "image/jpeg",
+              "meta": {
+                "width": 80,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "raw_search_track_count": 20
+      }
+    },
+    "notes": [],
+    "base": {
+      "artist": "a-ha",
+      "title": "Take on Me",
+      "album": "",
+      "isrc": "",
+      "source": "spotify_resolve"
+    },
+    "musiq_pick": {
+      "album": "Take On Me (2017 Acoustic)",
+      "cover_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e8dd4db47e7177c63b0b7d53",
+      "genre": "Pop",
+      "year": "1985"
+    }
+  }
+]

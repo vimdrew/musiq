@@ -119,8 +119,11 @@ class AlbumDetailCacheTest(unittest.TestCase):
             "album": {"id": 123, "title": "Album", "cover_xl": "cover.jpg"},
             "track_position": 3,
             "duration": 200,
+            "isrc": "ISRC1",
+            "disk_number": 1,
+            "explicit_lyrics": False,
         }
-        album = {"title": "Album", "release_date": "2019-05-01", "genres": {"data": [{"name": "Rock"}]}}
+        album = {"title": "Album", "release_date": "2019-05-01", "genres": {"data": [{"name": "Rock"}]}, "record_type": "album"}
         album_calls = []
 
         def fake_get(url, params=None, timeout=None):
@@ -138,8 +141,59 @@ class AlbumDetailCacheTest(unittest.TestCase):
         self.assertTrue(first["ok"])
         self.assertEqual(first["genre"], "Rock")
         self.assertEqual(first["year"], "2019")
+        self.assertEqual(first["isrc"], "ISRC1")
+        self.assertEqual(first["release_date"], "2019-05-01")
+        self.assertEqual(first["disk_number"], 1)
+        self.assertEqual(first["explicit"], False)
+        self.assertEqual(first["album_id"], "123")
+        self.assertEqual(first["album_type"], "album")
         self.assertEqual(second["album"], "Album")
         self.assertEqual(len(album_calls), 1)
+
+    def test_duration_filter_rejects_wrong_blinding_lights(self):
+        # Source: Blinding Lights USUG11904251 ~200s; reject USUG11904206 if durations differ.
+        tracks = [
+            {"id": 908604612, "title": "Blinding Lights", "artist": {"name": "The Weeknd"},
+             "album": {"id": 137217782, "title": "After Hours", "cover_xl": ""}, "track_position": 9,
+             "duration": 210, "isrc": "USUG11904206", "disk_number": 1, "explicit_lyrics": False},
+            {"id": 999, "title": "Blinding Lights", "artist": {"name": "The Weeknd"},
+             "album": {"id": 1, "title": "Blinding Lights", "cover_xl": ""}, "track_position": 1,
+             "duration": 200, "isrc": "USUG11904251", "disk_number": 1, "explicit_lyrics": False},
+        ]
+        album = {"title": "Blinding Lights", "release_date": "2019-11-29", "genres": {"data": []}, "record_type": "single"}
+        def fake_get(url, params=None, timeout=None):
+            if "/search" in url:
+                return _Resp({"data": tracks})
+            if "/album/" in url:
+                return _Resp(album)
+            return _Resp({})
+        with mock.patch.object(deezer.requests, "get", side_effect=fake_get):
+            meta = deezer.fetch_track_metadata("The Weeknd", "Blinding Lights", duration_ms=200000)
+        self.assertTrue(meta["ok"])
+        self.assertEqual(meta["isrc"], "USUG11904251")
+
+    def test_duration_filter_rejects_take_on_me_acoustic(self):
+        # Source: Take on Me original ~225s; acoustic 2017 is ~185s.
+        tracks = [
+            {"id": 432951302, "title": "Take On Me (2017 Acoustic)", "artist": {"name": "a-ha"},
+             "album": {"id": 52254772, "title": "Take On Me (2017 Acoustic)", "cover_xl": ""}, "track_position": 1,
+             "duration": 185, "isrc": "DEUM71724939", "disk_number": 1, "explicit_lyrics": False},
+            {"id": 111, "title": "Take on Me", "artist": {"name": "a-ha"},
+             "album": {"id": 2, "title": "Hunting High and Low", "cover_xl": ""}, "track_position": 1,
+             "duration": 225, "isrc": "USWB19901214", "disk_number": 1, "explicit_lyrics": False},
+        ]
+        album = {"title": "Hunting High and Low", "release_date": "1985-06-01", "genres": {"data": []}, "record_type": "album"}
+        def fake_get(url, params=None, timeout=None):
+            if "/search" in url:
+                return _Resp({"data": tracks})
+            if "/album/" in url:
+                return _Resp(album)
+            return _Resp({})
+        with mock.patch.object(deezer.requests, "get", side_effect=fake_get):
+            meta = deezer.fetch_track_metadata("a-ha", "Take on Me", duration_ms=225000)
+        self.assertTrue(meta["ok"])
+        self.assertEqual(meta["album"], "Hunting High and Low")
+        self.assertEqual(meta["isrc"], "USWB19901214")
 
 
 class HandleUrlAlbumBatchTest(unittest.TestCase):

@@ -1,0 +1,90 @@
+# Tidal API investigation (catalog metadata)
+
+**Date:** 2026-11-16  
+**Scope:** Metadata/catalog only (no playback). Verified against live endpoints + OpenAPI spec using developer client credentials (client-credentials flow).
+
+## Live verification
+
+- **Base URL:** `https://openapi.tidal.com/v2` (JSON:API, `Accept: application/vnd.api+json`)
+- **OpenAPI spec:** `https://tidal-music.github.io/tidal-api-reference/tidal-api-oas.json` (OpenAPI 3.0.1)
+- **Token:** `POST https://auth.tidal.com/v1/oauth2/token` (`grant_type=client_credentials`) → **200 OK**  
+  - Observed: `access_token`, `expires_in` (14400s observed), `scope`, `token_type=Bearer`
+- **Auth behavior:** missing auth → `401 {"errors":[{"code":"UNAUTHORIZED","detail":"Invalid or missing Authorization Header","meta":{"category":"AUTHENTICATION_ERROR"}}]}`; bad creds → `400 invalid_grant`.
+- **Developer portal:** https://developer.tidal.com/ (SPA). App registration yields Client ID/Secret; catalog reads work with client credentials (verified). User-scoped data requires Authorization Code + PKCE.
+
+## Working endpoints (verified)
+
+### Search
+`GET /searchResults?countryCode=US&filter[query]=...&include=tracks,albums,artists`
+- `filter[query]` required. `include` hydrates results in `included[]`. `relationships.tracks` contains paginated track refs (`links.next`, `page[cursor]`).
+- Example: query "Daft Punk Harder Better Faster Stronger" returned track/album/artist resources and paginated track relationship.
+
+### Track
+`GET /tracks/{id}?countryCode=US&include=albums,artists,genres`
+- Example `165147` ("Harder, Better, Faster, Stronger"): `isrc=GBDUW0000059`, `duration=PT3M46S` (ISO-8601), `explicit=false`, `popularity=0.6616…`, `availability`, `mediaTags`, external link; relationships to album/artist; `genres.data=[]`.
+
+### Album
+`GET /albums/{id}?countryCode=US&include=artists,coverArt,genres,items`
+- Example `1198530` ("Alive 2007"): `releaseDate=2007-12-04`, `barcodeId`, `numberOfVolumes/items`, `duration`, `explicit`, `albumType/type`, `popularity`, coverArt + items.
+- **Track/disc number location:** `relationships.items.data[].meta.trackNumber` and `meta.volumeNumber` (not on track attributes). Example: track `1198535` → `{"volumeNumber":1,"trackNumber":5}`.
+
+### Artwork
+`GET /artworks/{id}?countryCode=US` (or via album `coverArt`)
+- Example `AmX9grPBhCq3L0j6xrE`: `attributes.files[]` with direct `href`, `type` (image/jpeg), `meta.width/height`. Sizes observed: 80x80, 160x160, 320x320, 640x640, 750x750, 1080x1080, 1280x1280. `visualMetadata` includes blurHash/palette.
+
+### Genres
+`GET /tracks/{id}/relationships/genres?countryCode=US&include=genres`  
+`GET /albums/{id}/relationships/genres?countryCode=US&include=genres`
+- Modeled in API (`genres.attributes.genreName`) but **empty in verified samples** (e.g. track 1198535, album 1198530). Treat as sparse/unreliable.
+
+## Field-to-field mapping
+
+| Requested | Tidal v2 field | Notes / example |
+|---|---|---|
+| Title | `tracks.attributes.title` | "Harder, Better, Faster, Stronger" |
+| Duration | `tracks.attributes.duration` | ISO-8601, e.g. `PT3M46S` |
+| ISRC | `tracks.attributes.isrc` | e.g. `GBDUW0000059` |
+| Track number | `albums.relationships.items.data[].meta.trackNumber` | match by track id; requires album `include=items` |
+| Disc/volume | `...meta.volumeNumber` |  |
+| Explicit | `tracks.attributes.explicit` | bool (also on album) |
+| Popularity | `tracks.attributes.popularity` | 0–1 float observed (also album/artist) |
+| Artist(s) | `tracks.relationships.artists` → `artists.attributes.name` |  |
+| Album name | `albums.attributes.title` | via track->album include or album fetch |
+| Album ID | `albums.id` / track->albums relationship |  |
+| Release date | `albums.attributes.releaseDate` | e.g. `2002-01-01` |
+| Album art URLs + sizes | `albums.relationships.coverArt` → `artworks.attributes.files[].{href,type,meta{width,height}}` | multiple sizes per artwork |
+| Genre | `tracks/albums.relationships.genres` → `genres.attributes.genreName` | modeled but often empty; not guaranteed |
+
+Also useful: `barcodeId` (UPC/EAN), `albumType/type`, `copyright`, `availability`, `mediaTags`, `accessType`, `externalLinks`, artist `numberOfFollowers`.
+
+## Album name / canonical release resolution (important)
+
+Tidal returns the **correct album name for the specific track/release fetched**. Search often returns multiple appearances/versions; selecting the wrong one yields a different (but correct-for-that-release) album name.
+
+Example: "Wyclef Jean" by Young Thug (US)
+- Track `64240234` (ISRC `USAT21602475`) → album **JEFFERY** (`64240233`, 2016-08-26, ALBUM)
+- Track `237829017` (ISRC `USAT22209753`) → album **JEFFERY** (`237829015`, 2016-08-26, ALBUM)
+- Track `348449753` (ISRC `USAT21602475`, same recording) → album **New Era of Rap** (`348449748`, 2024-03-05, ALBUM)
+
+**Resolution heuristic ("right"/canonical name):**
+1. Match candidates by title+artist; fetch track with `include=albums,artists`.
+2. Group by `isrc` (same recording across releases).
+3. Prefer **earliest `releaseDate`** and **`albumType == "ALBUM"`** (original release) over later compilations/reissues when ambiguous.
+4. If still ambiguous, confirm canonical release via ISRC externally (MusicBrainz `GET /ws/2/isrc/{ISRC}?inc=recordings+release-groups+releases&fmt=json`) and map back.
+
+## Gaps / restrictions
+
+- **Genre:** present in schema/endpoints but sparse in practice — do not rely on Tidal alone.
+- **Track/disc numbers:** require album `items` context.
+- **Rate limits/quotas/ToS:** per-app, not in spec; dev quotas and terms apply (check dashboard/Developer Terms). `countryCode` affects availability.
+- **Legacy:** `api.tidal.com/v1` undocumented/unsupported; `tidalapi` is reverse-engineered fallback (stability/ToS risk).
+
+## Fallbacks for genre (ISRC-keyed)
+
+- **MusicBrainz** (preferred/open): ISRC → recording/release-group tags/genres.
+- **Spotify:** ISRC search; genres mainly artist/album-level.
+- **Deezer:** `/track/isrc:{ISRC}` for quick track/album/genre hints.
+
+## Recommendation
+
+Use official v2 with client credentials for catalog metadata (search/track/album/artwork). Implement ISRC+earliest-releaseDate+albumType resolution to pick canonical albums. Supplement/replace genre via MusicBrainz/Spotify/Deezer by ISRC when Tidal genres are empty.

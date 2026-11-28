@@ -11,8 +11,9 @@ _TITLE_SUFFIX_SEP = " ([{-–—/,:"
 
 # Album batches and parallel workers routinely look up the same
 # (artist, title) more than once; the catalog answer doesn't change within
-# a run, so remember it. Keyed by country too, since that changes results.
-_METADATA_CACHE: dict[tuple[str, str, str], dict] = {}
+# a run, so remember it. Keyed by country (and source duration when used
+# for candidate filtering) too, since that changes results.
+_METADATA_CACHE: dict[tuple, dict] = {}
 _METADATA_CACHE_LOCK = threading.Lock()
 
 
@@ -69,21 +70,21 @@ def _itunes_country() -> str:
     return os.environ.get("MUSIQ_ITUNES_COUNTRY", "US")
 
 
-def fetch_metadata(artist: str, title: str) -> dict:
+def fetch_metadata(artist: str, title: str, duration_ms: int | None = None) -> dict:
     country = _itunes_country()
-    key = (artist, title, country)
+    key = (artist, title, country, duration_ms)
     with _METADATA_CACHE_LOCK:
         cached = _METADATA_CACHE.get(key)
     if cached is not None:
         return dict(cached)
 
-    result = _fetch_metadata_uncached(artist, title, country)
+    result = _fetch_metadata_uncached(artist, title, country, duration_ms=duration_ms)
     with _METADATA_CACHE_LOCK:
         _METADATA_CACHE[key] = result
     return dict(result)
 
 
-def _fetch_metadata_uncached(artist: str, title: str, country: str) -> dict:
+def _fetch_metadata_uncached(artist: str, title: str, country: str, duration_ms: int | None = None) -> dict:
     try:
         resp = requests.get(
             "https://itunes.apple.com/search",
@@ -97,6 +98,11 @@ def _fetch_metadata_uncached(artist: str, title: str, country: str) -> dict:
         )
         resp.raise_for_status()
         results = resp.json().get("results", [])
+        if duration_ms is not None:
+            results = [
+                r for r in results
+                if abs((r.get("trackTimeMillis") or 0) - duration_ms) <= 2000
+            ]
         if results:
             best = max(results, key=lambda r: _score_result(r, title, artist))
             meta = _extract(best)

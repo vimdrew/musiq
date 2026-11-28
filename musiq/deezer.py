@@ -60,6 +60,12 @@ def _empty() -> dict:
         "id": "",
         "url": "",
         "error": "",
+        "isrc": "",
+        "release_date": "",
+        "disk_number": 0,
+        "explicit": False,
+        "album_id": "",
+        "album_type": "",
     }
 
 
@@ -113,13 +119,16 @@ def _year_from(date_str: str) -> str:
     return (date_str or "").strip()[:4]
 
 
-def fetch_track_metadata(artist: str, title: str) -> dict:
+def fetch_track_metadata(artist: str, title: str, duration_ms: int | None = None) -> dict:
     """Look up track metadata on Deezer. Never raises.
 
     Returns a dict with keys: ok, confidence, title, artist, album, year,
-    genre, track_num, duration_ms, artwork_url, id, url, error. `ok` is
+    genre, track_num, duration_ms, artwork_url, id, url, error, isrc,
+    release_date, disk_number, explicit, album_id, album_type. `ok` is
     True when a plausible hit was found; `confidence` is the min of the
     artist and title match (0..1) and is used to gate genre/album use.
+    When ``duration_ms`` is provided, candidates whose duration differs by
+    more than 2s are rejected.
     """
     result = _empty()
     if not artist or not title:
@@ -127,6 +136,11 @@ def fetch_track_metadata(artist: str, title: str) -> dict:
         return result
 
     hits = _search_tracks(artist, title)
+    if duration_ms is not None:
+        hits = [
+            r for r in hits
+            if abs((r.get("duration") or 0) * 1000 - duration_ms) <= 2000
+        ]
     if not hits:
         result["error"] = "no search results"
         return result
@@ -148,20 +162,30 @@ def fetch_track_metadata(artist: str, title: str) -> dict:
 
     album = _album_detail(((hit.get("album") or {}).get("id") or 0))
 
+    hit_album = hit.get("album") or {}
+    release_date = (album.get("release_date") or hit.get("release_date") or "")
+    album_id = album.get("id") or hit_album.get("id") or 0
+    album_type = album.get("record_type") or album.get("type") or hit_album.get("type") or ""
     result.update(
         {
             "ok": True,
             "confidence": confidence,
             "title": hit.get("title") or "",
             "artist": ((hit.get("artist") or {}).get("name") or ""),
-            "album": album.get("title") or ((hit.get("album") or {}).get("title") or ""),
-            "year": _year_from(album.get("release_date") or ""),
+            "album": album.get("title") or (hit_album.get("title") or ""),
+            "year": _year_from(release_date),
             "genre": _genre_from_album(album),
             "track_num": hit.get("track_position") or 0,
             "duration_ms": (hit.get("duration") or 0) * 1000,
-            "artwork_url": (hit.get("album") or {}).get("cover_xl") or "",
+            "artwork_url": hit_album.get("cover_xl") or "",
             "id": str(hit.get("id") or ""),
             "url": f"https://www.deezer.com/track/{hit.get('id')}" if hit.get("id") else "",
+            "isrc": hit.get("isrc") or "",
+            "release_date": release_date,
+            "disk_number": hit.get("disk_number") or 0,
+            "explicit": bool(hit.get("explicit_lyrics")),
+            "album_id": str(album_id) if album_id else "",
+            "album_type": album_type or "",
         }
     )
     return result
